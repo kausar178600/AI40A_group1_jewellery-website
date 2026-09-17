@@ -1,0 +1,1 @@
+# AI40A_group1_jewellery-website
