@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JewelNest - Staff Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>💎 JewelNest</h2>
+        <p class="menu-title">ADMIN MENU</p>
+        <a href="#">Dashboard</a>
+        <a href="#" class="active">Staff Management</a>
+        <a href="#">Customer Records</a>
+        <a href="#">Inventory</a>
+        <a href="#">Orders</a>
+        <a href="#">Settings</a>
+    </div>
+
+    <div class="main-content">
+
+        <header>
+            <div>
+                <h1>Staff Management</h1>
+                <p>Manage staff accounts, roles and permissions.</p>
+            </div>
+            <div class="admin">👤 Administrator</div>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Staff</h3>
+                <h2 id="totalStaff">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Managers</h3>
+                <h2 id="totalManagers">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Sales Staff</h3>
+                <h2 id="totalSales">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Inventory Staff</h3>
+                <h2 id="totalInventory">0</h2>
+            </div>
+        </section>
+
+        <section class="staff-section">
+
+            <div class="section-header">
+                <h2>Staff Accounts</h2>
+                <button onclick="openForm()">+ Add New Staff</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="staffTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="staff-section">
+            <h2>Role Permissions</h2>
+
+            <div class="permission-list">
+                <div class="permission">
+                    <h3>Manager</h3>
+                    <p>Dashboard, Customers, Orders, Inventory and Reports</p>
+                </div>
+
+                <div class="permission">
+                    <h3>Sales Staff</h3>
+                    <p>Customers, Orders and Sales Records</p>
+                </div>
+
+                <div class="permission">
+                    <h3>Inventory Staff</h3>
+                    <p>Product Management and Stock Records</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="staff-section">
+            <h2>Activity Log</h2>
+            <div id="activityLog"></div>
+        </section>
+
+    </div>
+
+    <!-- Staff Form -->
+
+    <div class="modal" id="staffModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeForm()">&times;</span>
+
+            <h2 id="formTitle">Add New Staff</h2>
+
+            <form id="staffForm">
+                <input type="hidden" id="editIndex">
+
+                <label>Staff Name</label>
+                <input type="text" id="staffName" required>
+
+                <label>Email Address</label>
+                <input type="email" id="staffEmail" required>
+
+                <label>Password</label>
+                <input type="password" id="staffPassword"
+                       placeholder="Enter password">
+
+                <label>Staff Role</label>
+                <select id="staffRole" required>
+                    <option value="">Select Role</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Sales Staff">Sales Staff</option>
+                    <option value="Inventory Staff">Inventory Staff</option>
+                </select>
+
+                <label>Status</label>
+                <select id="staffStatus">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+
+                <button type="submit">Save Staff</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

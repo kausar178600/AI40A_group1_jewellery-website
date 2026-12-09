@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify your email | Phewa Trek Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">Phewa Trek Rentals</span>
+    <span class="status" id="statusBadge" data-state="none">No account yet</span>
+  </header>
+
+  <main class="card" id="app" aria-live="polite">
+
+    <!-- View 1: Registration (no form tag) -->
+    <section id="view-register" class="view">
+      <h1>Create your account</h1>
+      <p class="lead">Rent tents, boots and jackets for your next trek from Pokhara.</p>
+      <div id="registerForm">
+        <label for="name">Full name</label>
+        <input id="name" type="text" autocomplete="name">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email">
+        <p class="error" id="registerError" role="alert"></p>
+        <button type="button" class="btn" id="registerBtn">Create account</button>
+      </div>
+    </section>
+
+    <!-- View 2: Link sent -->
+    <section id="view-sent" class="view" hidden>
+      <h1>Check your inbox</h1>
+      <p class="lead">We sent a verification link to <strong id="sentTo"></strong>. The link works once and expires in 24 hours.</p>
+
+      <div class="mail" aria-label="Simulated email">
+        <p class="mail-meta">To: <span id="mailTo"></span><br>Subject: Confirm your email address</p>
+        <p>Hi <span id="mailName"></span>, confirm this email address to finish setting up your account.</p>
+        <a class="btn" id="verifyLink" href="#">Verify my email</a>
+      </div>
+
+      <div class="demo">
+        <p>Testing tools (remove in production)</p>
+        <button type="button" class="btn-ghost" id="expireBtn">Make link expire</button>
+        <button type="button" class="btn-ghost" id="resetBtn">Start over</button>
+      </div>
+    </section>
+
+    <!-- View 3: Verified -->
+    <section id="view-success" class="view" hidden>
+      <div class="icon ok" aria-hidden="true">✓</div>
+      <h1>Email verified</h1>
+      <p class="lead">Your account is confirmed. Account status: <strong>Verified</strong>.</p>
+      <button type="button" class="btn" id="goHome">Go to my account</button>
+    </section>
+
+    <!-- View 4: Error -->
+    <section id="view-error" class="view" hidden>
+      <div class="icon bad" aria-hidden="true">!</div>
+      <h1 id="errorTitle">Link not valid</h1>
+      <p class="lead" id="errorMsg"></p>
+      <button type="button" class="btn" id="resendBtn">Send a new link</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

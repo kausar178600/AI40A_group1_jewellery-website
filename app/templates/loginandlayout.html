@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Phewa Jewellers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <header class="site-header">
+    <span class="brand">Phewa Jewellers</span>
+    <span class="status" id="statusBadge" data-state="none">Logged out</span>
+  </header>
+
+  <main class="card">
+    <h1>Log in</h1>
+    <p class="lead">Access your profile, wishlist and jewellery requests.</p>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- No form tag: the button handles the click -->
+    <div id="loginBox">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password">
+
+      <p class="error" id="loginError" role="alert"></p>
+      <button type="button" class="btn" id="loginBtn">Log in</button>
+    </div>
+
+    <div class="demo">
+      <p>Demo account (remove in production)</p>
+      <p>Email: <strong>demo@example.com</strong><br>Password: <strong>Trek@1234</strong></p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

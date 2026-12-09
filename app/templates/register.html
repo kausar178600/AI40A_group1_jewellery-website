@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account · Jewellery Nest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#">JEWELLERY NEST</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Home</a>
+      <a href="#">Shop</a>
+      <a href="#">Categories</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <input class="search" type="search" placeholder="Search jewellery..." aria-label="Search jewellery">
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="title">
+
+    <!-- Registration form -->
+    <div id="formView">
+      <h1 id="title">Create your account</h1>
+      <p class="lead">Save your details and use Jewellery Nest customer services.</p>
+
+      <p class="banner" id="banner" role="alert" hidden></p>
+
+      <form id="regForm" novalidate>
+        <div class="f" id="f-name">
+          <label for="name">Full name</label>
+          <input class="field" id="name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+          <p class="err" id="e-name"></p>
+        </div>
+
+        <div class="f" id="f-email">
+          <label for="email">Email address</label>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+          <p class="err" id="e-email"></p>
+        </div>
+
+        <div class="f" id="f-phone">
+          <label for="phone">Phone number</label>
+          <input class="field" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="h-phone e-phone">
+          <p class="hint" id="h-phone">For example 9800000000 or +977 9800000000</p>
+          <p class="err" id="e-phone"></p>
+        </div>
+
+        <div class="f" id="f-password">
+          <label for="password">Password</label>
+          <div class="pw">
+            <input class="field" id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="h-password e-password">
+            <button type="button" id="toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p class="hint" id="h-password">At least 8 characters, with a letter and a number.</p>
+          <p class="err" id="e-password"></p>
+        </div>
+
+        <button class="btn" id="submit" type="submit">Create account</button>
+      </form>
+
+      <p class="alt">Already registered? <a id="loginLink" href="#">Log in</a></p>
+    </div>
+
+    <!-- Success view -->
+    <div id="doneView" hidden>
+      <h1 id="doneTitle" tabindex="-1">Account created</h1>
+      <p class="lead" id="doneMsg"></p>
+      <dl class="sum">
+        <div><dt>Account ID</dt><dd id="doneId"></dd></div>
+        <div><dt>Email</dt><dd id="doneEmail"></dd></div>
+      </dl>
+      <a class="btn" id="doneLogin" href="#">Continue to login</a>
+    </div>
+
+  </section>
+</main>
+
+<p class="foot">Academic prototype · details stay in this browser · no real accounts are created</p>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+:root {
+  --bg-page: #FFFDF9;
+  --bg-sidebar: #F7F3EB;
+  --bg-card-img: #F2ECE1;
+  --bg-highlight: #F3EAD8;
+  --border-color: #E2D9C8;
+  --gold-accent: #C5A049;
+  --gold-hover: #A88432;
+  --text-primary: #362F2D;
+  --text-secondary: #7D7068;
+  --badge-in-bg: #E8F3EA;
+  --badge-in-text: #2E6B3E;
+  --notice-bg: #FDF7E7;
+  --notice-border: #D9B45B;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.page-wrapper {
+  max-width: 1200px;
+  margin: 20px auto;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(54, 47, 45, 0.04);
+}
+
+/* Header */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1.5px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.brand {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.nav-links a.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.main-container {
+  padding: 26px 32px 44px;
+}
+
+/* Gold & Silver Rates Banner */
+.rates-banner {
+  background: var(--bg-sidebar);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+}
+
+.rates-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rates-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.rate-timestamp {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.rate-timestamp strong {
+  color: var(--text-primary);
+  display: block;
+  font-size: 0.86rem;
+}
+
+.rates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.rate-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: border-color 0.2s;
+}
+
+.rate-card.highlighted {
+  border-color: var(--gold-accent);
+  background: #FFFDF7;
+}
+
+.rate-metal-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.rate-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 4px 0 2px;
+}
+
+.rate-unit {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Piece Switcher */
+.piece-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.switcher-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.switcher-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.piece-btn {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 7px 15px;
+  border-radius: 20px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.piece-btn:hover {
+  border-color: var(--gold-accent);
+  color: var(--text-primary);
+}
+
+.piece-btn.active {
+  background: var(--gold-accent);
+  border-color: var(--gold-accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Breakdown Main Grid */
+.breakdown-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.25fr;
+  gap: 30px;
+  align-items: start;
+}
+
+/* Left Column: Piece Summary & Separated Purity / Weight */
+.piece-summary-card {
+  background: var(--bg-sidebar);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.piece-visual {
+  background: var(--bg-card-img);
+  border-radius: 10px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.piece-visual svg {
+  width: 86px;
+  height: 86px;
+}
+
+.piece-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.piece-sku {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* Separated Purity & Weight Metrics */
+.metrics-split {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.metric-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  display: block;
+}
+
+.metric-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 3px;
+  display: block;
+}
+
+.applied-rate-note {
+  background: #FFFFFF;
+  border: 1px dashed var(--gold-accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.applied-rate-note strong {
+  color: var(--text-primary);
+}
+
+/* Right Column: Itemised Cost Table & Indicative Notice */
+.invoice-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+.invoice-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.indicative-badge {
+  background: var(--bg-highlight);
+  border: 1px solid var(--gold-accent);
+  color: var(--gold-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+}
+
+.breakdown-table th,
+.breakdown-table td {
+  padding: 12px 6px;
+  text-align: left;
+  border-bottom: 1px solid #F0E9DC;
+  font-size: 0.92rem;
+}
+
+.breakdown-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.breakdown-table td.amount-col,
+.breakdown-table th.amount-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.charge-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+}
+
+.charge-formula {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 2px;
+}
+
+.subtotal-row td {
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-top: 1.5px solid var(--border-color);
+}
+
+.total-row td {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-top: 2px solid var(--border-color);
+  border-bottom: none;
+  padding-top: 14px;
+}
+
+.total-label-sub {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold-hover);
+}
+
+/* Staff Confirmation Disclaimer Box */
+.staff-notice-box {
+  background: var(--notice-bg);
+  border: 1.5px solid var(--notice-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.staff-notice-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.staff-notice-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.confirm-btn {
+  width: 100%;
+  background: var(--gold-accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.confirm-btn:hover {
+  background: var(--gold-hover);
+}
+
+.quote-feedback {
+  margin-top: 12px;
+  background: var(--badge-in-bg);
+  color: var(--badge-in-text);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .breakdown-layout {
+    grid-template-columns: 1fr;
+  }
+  .navbar {
+    padding: 16px 20px;
+  }
+  .main-container {
+    padding: 20px;
+  }
+}

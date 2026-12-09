@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEWELLERY NEST — Jewellery Detail View</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <a href="#" class="brand" id="brandHome">JEWELLERY NEST</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#catalog" id="navCatalog" class="active">Jewellery Pieces</a></li>
+          <li><a href="#about" onclick="event.preventDefault()">About</a></li>
+          <li><a href="#contact" onclick="event.preventDefault()">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- Piece Switcher Bar (lets you quickly test different pieces & states) -->
+      <section class="piece-switcher" aria-label="Select a jewellery piece to inspect">
+        <span class="switcher-label">Select Piece to View Details:</span>
+        <div class="switcher-buttons" id="pieceSwitcher"></div>
+      </section>
+
+      <!-- Detailed Jewellery Information & Photographs View -->
+      <section
+        id="detailView"
+        class="detail-view"
+        aria-live="polite"
+      ></section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
