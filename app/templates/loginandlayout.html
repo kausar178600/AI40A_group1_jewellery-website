@@ -1,44 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in | Phewa Jewellers</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body data-page="login">
-  <header class="site-header">
-    <span class="brand">Phewa Jewellers</span>
-    <span class="status" id="statusBadge" data-state="none">Logged out</span>
-  </header>
+{% extends "base.html" %}
+{% block title %}Log in | JewelNest{% endblock %}
+{% block body_attrs %}data-page="login"{% endblock %}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/loginandlayout.css') }}">
+{% endblock %}
 
-  <main class="card">
-    <h1>Log in</h1>
-    <p class="lead">Access your profile, wishlist and jewellery requests.</p>
+{% block site_header %}
+<header class="site-header">
+  <span class="brand">JewelNest</span>
+  <span class="status" id="statusBadge" data-state="none">Logged out</span>
+</header>
+{% endblock %}
 
-    <p class="notice" id="notice" role="status" hidden></p>
+{% block content %}
+<main class="card">
+  <h1>Log in</h1>
+  <p class="lead">Access your profile, delivery addresses, notifications and jewellery catalogue.</p>
 
-    <!-- No form tag: the button handles the click -->
-    <div id="loginBox">
-      <label for="email">Email address</label>
-      <input id="email" type="email" autocomplete="email">
+  {% if next_url %}
+    <p class="notice" id="notice" role="status">Log in to view your protected account page.</p>
+  {% endif %}
 
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password">
+  <form id="loginBox" method="post" action="{{ url_for('auth.login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+    {% endif %}
 
-      <p class="error" id="loginError" role="alert"></p>
-      <button type="button" class="btn" id="loginBtn">Log in</button>
-    </div>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email"
+           value="{{ email_value or '' }}" required
+           aria-invalid="{{ 'true' if error_message else 'false' }}">
 
-    <div class="demo">
-      <p>Demo account (remove in production)</p>
-      <p>Email: <strong>demo@example.com</strong><br>Password: <strong>Trek@1234</strong></p>
-    </div>
-  </main>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required
+           aria-invalid="{{ 'true' if error_message else 'false' }}">
 
-  <script src="script.js"></script>
-</body>
-</html>
+    <p class="error" id="loginError" role="alert">{{ error_message or '' }}</p>
+    <button type="submit" class="btn" id="loginBtn">Log in</button>
+  </form>
+
+  <div class="row" style="margin-top:1rem; font-size:.92rem;">
+    <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+    <a href="{{ url_for('auth.register') }}">Create an account</a>
+  </div>
+
+  <div class="demo">
+    <p>Demo customer account (synthetic prototype data)</p>
+    <p>Email: <strong>sumit@jewelnest.local</strong><br>Password: <strong>Nest@2026!</strong></p>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/loginandlayout.js') }}"></script>
+{% endblock %}
