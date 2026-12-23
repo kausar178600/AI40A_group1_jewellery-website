@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEWELLERY NEST — Browse Collections</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <a href="#" class="brand" id="brandHome">JEWELLERY NEST</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a data-nav="all" class="active">Home</a></li>
+          <li><a data-nav="all">Shop</a></li>
+          <li><a data-nav="wedding">Categories</a></li>
+          <li><a href="#about" onclick="event.preventDefault()">About</a></li>
+          <li><a href="#contact" onclick="event.preventDefault()">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search jewellery..."
+          aria-label="Search jewellery"
+        />
+      </div>
+    </header>
+
+    <!-- Main Catalog Section -->
+    <main class="main-container">
+      <div class="page-header">
+        <h1 class="page-title" id="currentHeading">All Jewellery</h1>
+        <span class="result-count" id="resultCount">Showing 0 pieces</span>
+      </div>
+
+      <!-- Category & Collection Quick Selector -->
+      <div
+        class="category-pills"
+        id="categoryPills"
+        role="tablist"
+        aria-label="Jewellery Categories"
+      ></div>
+
+      <div class="catalog-layout">
+        <!-- Left Filters Sidebar -->
+        <aside class="filters-sidebar" aria-label="Filters">
+          <h2 class="filters-title">FILTERS</h2>
+
+          <div class="filter-group">
+            <label class="filter-label" for="categorySelect">Category</label>
+            <select id="categorySelect" class="filter-select"></select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="priceRange">Price range</label>
+            <input
+              type="range"
+              id="priceRange"
+              class="filter-range"
+              min="1000"
+              max="50000"
+              step="500"
+              value="50000"
+            />
+            <div class="price-display">
+              <span>Rs. 1,000</span>
+              <span id="priceValue">Up to Rs. 50,000</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="materialSelect">Material</label>
+            <select id="materialSelect" class="filter-select">
+              <option value="all">All Materials</option>
+              <option value="22K Gold">22K Gold</option>
+              <option value="18K Rose Gold">18K Rose Gold</option>
+              <option value="925 Sterling Silver">925 Sterling Silver</option>
+              <option value="Gold Plated Silver">Gold Plated Silver</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="availabilitySelect">Availability</label>
+            <select id="availabilitySelect" class="filter-select">
+              <option value="all">All Items</option>
+              <option value="In Stock">In Stock Only</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+
+          <button type="button" class="reset-btn" id="resetFiltersBtn">
+            Reset Filters
+          </button>
+        </aside>
+
+        <!-- Product Display Grid -->
+        <section
+          class="products-grid"
+          id="productsGrid"
+          aria-live="polite"
+        ></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

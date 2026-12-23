@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JewelNest | Search Jewellery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+        <h2>💎 JewelNest</h2>
+
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#" class="active">Jewellery</a>
+            <a href="#">Collections</a>
+            <a href="#">My Account</a>
+            <a href="#">Wishlist ♡</a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+
+    <header class="page-header">
+        <h1>Discover Our Jewellery</h1>
+        <p>Find the perfect jewellery for every special moment.</p>
+    </header>
+
+    <main class="container">
+
+        <!-- Search Section -->
+
+        <section class="search-section">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search jewellery by name or keyword..."
+            >
+
+            <button id="searchBtn">Search</button>
+        </section>
+
+        <div class="shop-layout">
+
+            <!-- Filters Sidebar -->
+
+            <aside class="filters">
+
+                <div class="filter-heading">
+                    <h2>Filters</h2>
+                    <button id="clearFilters">Clear All</button>
+                </div>
+
+                <!-- Material -->
+
+                <div class="filter-group">
+                    <h3>Material</h3>
+
+                    <label>
+                        <input type="checkbox" name="material" value="Gold">
+                        Gold
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="material" value="Silver">
+                        Silver
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="material" value="Diamond">
+                        Diamond
+                    </label>
+                </div>
+
+                <!-- Category -->
+
+                <div class="filter-group">
+                    <h3>Category</h3>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Ring">
+                        Rings
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Necklace">
+                        Necklaces
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Earring">
+                        Earrings
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Bracelet">
+                        Bracelets
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Bangle">
+                        Bangles
+                    </label>
+                </div>
+
+                <!-- Purity -->
+
+                <div class="filter-group">
+                    <h3>Purity</h3>
+
+                    <label>
+                        <input type="checkbox" name="purity" value="24K">
+                        24K
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="purity" value="22K">
+                        22K
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="purity" value="18K">
+                        18K
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="purity" value="16K">
+                        16K
+                    </label>
+                </div>
+
+                <!-- Price -->
+
+                <div class="filter-group">
+                    <h3>Price Range (NPR)</h3>
+
+                    <label>Minimum Price</label>
+                    <input type="number" id="minPrice"
+                           placeholder="Minimum price" min="0">
+
+                    <label>Maximum Price</label>
+                    <input type="number" id="maxPrice"
+                           placeholder="Maximum price" min="0">
+                </div>
+
+                <!-- Availability -->
+
+                <div class="filter-group">
+                    <h3>Availability</h3>
+
+                    <label>
+                        <input type="checkbox" id="availableOnly">
+                        In Stock Only
+                    </label>
+                </div>
+
+                <button id="applyFilters" class="apply-btn">
+                    Apply Filters
+                </button>
+
+            </aside>
+
+            <!-- Product Section -->
+
+            <section class="products-section">
+
+                <div class="results-header">
+
+                    <div>
+                        <h2>Our Jewellery Collection</h2>
+                        <p id="resultCount">Showing products</p>
+                    </div>
+
+                    <div class="sort-box">
+                        <label for="sortSelect">Sort By:</label>
+
+                        <select id="sortSelect">
+                            <option value="default">Default</option>
+                            <option value="low">Price: Low to High</option>
+                            <option value="high">Price: High to Low</option>
+                            <option value="newest">Newest First</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Active Filters -->
+
+                <div id="activeFilters"></div>
+
+                <!-- Products -->
+
+                <div class="product-grid" id="productGrid"></div>
+
+                <div id="noResults" class="no-results">
+                    <h2>No Jewellery Found</h2>
+                    <p>Try changing your search or removing filters.</p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <h2>💎 JewelNest</h2>
+        <p>Discover elegance. Celebrate every moment.</p>
+        <p>© 2026 JewelNest. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

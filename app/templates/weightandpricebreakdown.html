@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEWELLERY NEST — Metal Rates &amp; Price Breakdown</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <a href="#" class="brand" id="brandHome">JEWELLERY NEST</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#rates" class="active" onclick="event.preventDefault()">Rates &amp; Pricing</a></li>
+          <li><a href="#about" onclick="event.preventDefault()">About</a></li>
+          <li><a href="#contact" onclick="event.preventDefault()">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- ===============================================================
+           SECTION 1: DAILY GOLD & SILVER RATES BAR
+      ================================================================ -->
+      <section class="rates-banner" aria-label="Applicable Gold and Silver Rates">
+        <div class="rates-header">
+          <div>
+            <h1 class="page-title">Metal Rates &amp; Transparent Price Breakdown</h1>
+            <p class="rates-subtitle">Understand exactly how every jewellery piece is valued.</p>
+          </div>
+          <div class="rate-timestamp" id="rateTimestamp">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="rates-grid" id="ratesGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SECTION 2: PIECE SELECTOR
+      ================================================================ -->
+      <section class="piece-switcher" aria-label="Select a jewellery piece">
+        <span class="switcher-label">Select Jewellery Piece:</span>
+        <div class="switcher-buttons" id="pieceSwitcher"></div>
+      </section>
+
+      <!-- ===============================================================
+           SECTION 3: TRANSPARENT PRICE BREAKDOWN VIEW
+      ================================================================ -->
+      <section
+        id="breakdownView"
+        class="breakdown-layout"
+        aria-live="polite"
+      ></section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
