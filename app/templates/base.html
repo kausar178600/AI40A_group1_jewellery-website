@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}JewelNest — Luxury Jewellery Collection{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body {% block body_attrs %}{% endblock %}>
+
+  {% block utility_bar %}
+  <div class="jn-utility-bar">
+    <div class="jn-utility-links">
+      <a href="{{ url_for('catalogue.browse') }}">JewelNest Catalogue</a>
+      <a href="{{ url_for('catalogue.search') }}">Search &amp; Filter</a>
+      <a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a>
+      <a href="{{ url_for('catalogue.rates_and_pricing') }}">Rates &amp; Pricing</a>
+      <a href="{{ url_for('buyback.view_policy') }}">Buyback Policy</a>
+      <a href="{{ url_for('comparison.view_comparison') }}">
+        Compare <span class="jn-notif-badge">{{ compare_count }}</span>
+      </a>
+      <a href="{{ url_for('cart.view_cart') }}">
+        Cart <span class="jn-notif-badge">{{ cart_count }}</span>
+      </a>
+    </div>
+    <div class="jn-utility-links">
+      {% if current_user %}
+        <a href="{{ url_for('wishlist.view_wishlist') }}">
+          Wishlist <span class="jn-notif-badge">{{ wishlist_count }}</span>
+        </a>
+        <a href="{{ url_for('orders.list_customer_orders') }}">Orders</a>
+        {% if current_user.role_name in ['admin', 'manager', 'shop_staff', 'inventory_staff', 'workshop_staff'] %}
+          <a href="{{ url_for('dashboard.view_dashboard') if current_user.role_name in ['admin', 'manager'] else url_for('orders.staff_orders') }}">Staff Portal</a>
+        {% endif %}
+        <a href="{{ url_for('profile.account') }}">My Account ({{ current_user.full_name }})</a>
+        <a href="{{ url_for('notifications.list_notifications') }}" aria-label="Notifications">
+          Notifications
+          <span class="jn-notif-badge" id="navUnreadCount">{{ unread_notification_count }}</span>
+        </a>
+        <form class="jn-inline-form" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="jn-link-btn">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endblock %}
+
+  {% block unverified_banner %}
+    {% if current_user and not current_user.is_email_verified %}
+      <div class="jn-verify-banner" role="status">
+        <span>
+          <strong>Verify your email:</strong> Your account email ({{ current_user.email }}) is not yet verified.
+        </span>
+        <div class="jn-verify-actions">
+          <form class="jn-inline-form" method="post" action="{{ url_for('auth.resend_verification') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="jn-verify-btn">Resend verification link</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  {% endblock %}
+
+  {% block site_header %}{% endblock %}
+
+  {% block flash_messages %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="jn-flash-wrap" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="jn-flash jn-flash--{{ category }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  {% endblock %}
+
+  {% block content %}{% endblock %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

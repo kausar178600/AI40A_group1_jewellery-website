@@ -1,72 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verify your email | Phewa Trek Rentals</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="site-header">
-    <span class="brand">Phewa Trek Rentals</span>
-    <span class="status" id="statusBadge" data-state="none">No account yet</span>
-  </header>
+{% extends "base.html" %}
+{% block title %}Verify your email | JewelNest{% endblock %}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/emailverification.css') }}">
+{% endblock %}
 
-  <main class="card" id="app" aria-live="polite">
+{% block site_header %}
+<header class="site-header">
+  <span class="brand">JewelNest</span>
+  {% if current_user and current_user.is_email_verified %}
+    <span class="status" id="statusBadge" data-state="verified">Verified</span>
+  {% elif current_user %}
+    <span class="status" id="statusBadge" data-state="pending">Email not verified</span>
+  {% elif view == 'success' %}
+    <span class="status" id="statusBadge" data-state="verified">Verified</span>
+  {% else %}
+    <span class="status" id="statusBadge" data-state="none">Email verification</span>
+  {% endif %}
+</header>
+{% endblock %}
 
-    <!-- View 1: Registration (no form tag) -->
-    <section id="view-register" class="view">
-      <h1>Create your account</h1>
-      <p class="lead">Rent tents, boots and jackets for your next trek from Pokhara.</p>
-      <div id="registerForm">
-        <label for="name">Full name</label>
-        <input id="name" type="text" autocomplete="name">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="email">
-        <p class="error" id="registerError" role="alert"></p>
-        <button type="button" class="btn" id="registerBtn">Create account</button>
-      </div>
-    </section>
+{% block content %}
+<main class="card" id="app" aria-live="polite">
 
-    <!-- View 2: Link sent -->
-    <section id="view-sent" class="view" hidden>
-      <h1>Check your inbox</h1>
-      <p class="lead">We sent a verification link to <strong id="sentTo"></strong>. The link works once and expires in 24 hours.</p>
+  {% if view == 'success' %}
+  <section id="view-success" class="view">
+    <div class="icon ok" aria-hidden="true">&#10003;</div>
+    <h1>Email verified</h1>
+    <p class="lead">Your account is confirmed. Account status: <strong>Verified</strong>.</p>
+    {% if current_user %}
+      <a class="btn" href="{{ url_for('profile.account') }}">Go to my account</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('auth.login') }}">Continue to log in</a>
+    {% endif %}
+  </section>
 
-      <div class="mail" aria-label="Simulated email">
-        <p class="mail-meta">To: <span id="mailTo"></span><br>Subject: Confirm your email address</p>
-        <p>Hi <span id="mailName"></span>, confirm this email address to finish setting up your account.</p>
-        <a class="btn" id="verifyLink" href="#">Verify my email</a>
-      </div>
+  {% elif view == 'error' %}
+  <section id="view-error" class="view">
+    <div class="icon bad" aria-hidden="true">!</div>
+    <h1 id="errorTitle">{{ error_title }}</h1>
+    <p class="lead" id="errorMsg">{{ error_message }}</p>
 
-      <div class="demo">
-        <p>Testing tools (remove in production)</p>
-        <button type="button" class="btn-ghost" id="expireBtn">Make link expire</button>
-        <button type="button" class="btn-ghost" id="resetBtn">Start over</button>
-      </div>
-    </section>
+    <form method="post" action="{{ url_for('auth.resend_verification') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if not current_user %}
+        <label for="resendEmail">Registered email address</label>
+        <input id="resendEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+      {% endif %}
+      <button type="submit" class="btn" style="margin-top:1rem;">Send a new link</button>
+    </form>
+  </section>
 
-    <!-- View 3: Verified -->
-    <section id="view-success" class="view" hidden>
-      <div class="icon ok" aria-hidden="true">✓</div>
-      <h1>Email verified</h1>
-      <p class="lead">Your account is confirmed. Account status: <strong>Verified</strong>.</p>
-      <button type="button" class="btn" id="goHome">Go to my account</button>
-    </section>
+  {% elif view == 'sent' %}
+  <section id="view-sent" class="view">
+    <h1>Check your inbox</h1>
+    <p class="lead">If your account matches an unverified JewelNest registration, a fresh verification link has been sent. The link works once and expires in 24 hours.</p>
+    <a class="btn" href="{{ url_for('auth.login') }}">Return to log in</a>
+  </section>
 
-    <!-- View 4: Error -->
-    <section id="view-error" class="view" hidden>
-      <div class="icon bad" aria-hidden="true">!</div>
-      <h1 id="errorTitle">Link not valid</h1>
-      <p class="lead" id="errorMsg"></p>
-      <button type="button" class="btn" id="resendBtn">Send a new link</button>
-    </section>
+  {% else %}
+  <section id="view-status" class="view">
+    <h1>Email verification</h1>
+    {% if current_user and current_user.is_email_verified %}
+      <p class="lead">Your email address (<strong>{{ current_user.email }}</strong>) is <strong>Verified</strong>.</p>
+      <a class="btn" href="{{ url_for('profile.account') }}">Go to my account</a>
+    {% elif current_user %}
+      <p class="lead">Your email address (<strong>{{ current_user.email }}</strong>) is currently <strong>Not Verified</strong>. Request a new 24-hour verification link below.</p>
+      <form method="post" action="{{ url_for('auth.resend_verification') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Resend verification link</button>
+      </form>
+    {% else %}
+      <p class="lead">Enter your registered email address to receive a new single-use verification link (valid for 24 hours).</p>
+      <form method="post" action="{{ url_for('auth.resend_verification') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="verifyEmail">Email address</label>
+        <input id="verifyEmail" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+        <button type="submit" class="btn" style="margin-top:1rem;">Send verification link</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
 
-  </main>
+</main>
+{% endblock %}
 
-  <script src="script.js"></script>
-</body>
-</html>
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/emailverification.js') }}"></script>
+{% endblock %}
