@@ -1,90 +1,110 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create your account · Jewellery Nest</title>
-<link rel="stylesheet" href="style.css">
-</head>
+{% extends "base.html" %}
+{% block title %}Create your account · JewelNest{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+{% endblock %}
 
-<body>
-
+{% block site_header %}
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#">JEWELLERY NEST</a>
+    <a class="brand" href="{{ url_for('catalogue.browse') }}">JEWELNEST</a>
     <nav class="nav" aria-label="Main">
-      <a href="#">Home</a>
-      <a href="#">Shop</a>
-      <a href="#">Categories</a>
-      <a href="#">About</a>
-      <a href="#">Contact</a>
+      <a href="{{ url_for('catalogue.browse') }}">Home</a>
+      <a href="{{ url_for('catalogue.search') }}">Shop</a>
+      <a href="{{ url_for('catalogue.browse_category', slug='gold') }}">Categories</a>
+      <a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a>
+      <a href="{{ url_for('catalogue.rates_and_pricing') }}">Pricing</a>
     </nav>
-    <input class="search" type="search" placeholder="Search jewellery..." aria-label="Search jewellery">
+    <form method="get" action="{{ url_for('catalogue.search') }}">
+      <input class="search" name="q" type="search" placeholder="Search jewellery..." aria-label="Search jewellery">
+    </form>
   </div>
 </header>
+{% endblock %}
 
+{% block content %}
 <main class="wrap">
   <section class="card" aria-labelledby="title">
 
+    {% if not created_account %}
     <!-- Registration form -->
     <div id="formView">
       <h1 id="title">Create your account</h1>
-      <p class="lead">Save your details and use Jewellery Nest customer services.</p>
+      <p class="lead">Save your details and use JewelNest customer services.</p>
 
-      <p class="banner" id="banner" role="alert" hidden></p>
+      {% if errors %}
+        <p class="banner" id="banner" role="alert">Please fix the highlighted fields below and try again.</p>
+      {% else %}
+        <p class="banner" id="banner" role="alert" hidden></p>
+      {% endif %}
 
-      <form id="regForm" novalidate>
-        <div class="f" id="f-name">
+      <form id="regForm" method="post" action="{{ url_for('auth.register') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="f {{ 'invalid' if errors.get('name') else '' }}" id="f-name">
           <label for="name">Full name</label>
-          <input class="field" id="name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
-          <p class="err" id="e-name"></p>
+          <input class="field" id="name" name="name" type="text" autocomplete="name"
+                 value="{{ form_data.get('name', '') }}" required aria-describedby="e-name"
+                 aria-invalid="{{ 'true' if errors.get('name') else 'false' }}">
+          <p class="err" id="e-name">{{ errors.get('name', '') }}</p>
         </div>
 
-        <div class="f" id="f-email">
+        <div class="f {{ 'invalid' if errors.get('email') else '' }}" id="f-email">
           <label for="email">Email address</label>
-          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
-          <p class="err" id="e-email"></p>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email"
+                 value="{{ form_data.get('email', '') }}" required aria-describedby="e-email"
+                 aria-invalid="{{ 'true' if errors.get('email') else 'false' }}">
+          <p class="err" id="e-email">{{ errors.get('email', '') }}</p>
         </div>
 
-        <div class="f" id="f-phone">
+        <div class="f {{ 'invalid' if errors.get('phone') else '' }}" id="f-phone">
           <label for="phone">Phone number</label>
-          <input class="field" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="h-phone e-phone">
+          <input class="field" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"
+                 value="{{ form_data.get('phone', '') }}" required aria-describedby="h-phone e-phone"
+                 aria-invalid="{{ 'true' if errors.get('phone') else 'false' }}">
           <p class="hint" id="h-phone">For example 9800000000 or +977 9800000000</p>
-          <p class="err" id="e-phone"></p>
+          <p class="err" id="e-phone">{{ errors.get('phone', '') }}</p>
         </div>
 
-        <div class="f" id="f-password">
+        <div class="f {{ 'invalid' if errors.get('password') else '' }}" id="f-password">
           <label for="password">Password</label>
           <div class="pw">
-            <input class="field" id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="h-password e-password">
+            <input class="field" id="password" name="password" type="password" autocomplete="new-password"
+                   required aria-describedby="h-password e-password"
+                   aria-invalid="{{ 'true' if errors.get('password') else 'false' }}">
             <button type="button" id="toggle" aria-label="Show password" aria-pressed="false">Show</button>
           </div>
-          <p class="hint" id="h-password">At least 8 characters, with a letter and a number.</p>
-          <p class="err" id="e-password"></p>
+          <p class="hint" id="h-password">At least 8 characters, with uppercase, lowercase, a number and a special symbol.</p>
+          <p class="err" id="e-password">{{ errors.get('password', '') }}</p>
         </div>
 
         <button class="btn" id="submit" type="submit">Create account</button>
       </form>
 
-      <p class="alt">Already registered? <a id="loginLink" href="#">Log in</a></p>
+      <p class="alt">Already registered? <a id="loginLink" href="{{ url_for('auth.login') }}">Log in</a></p>
     </div>
-
+    {% else %}
     <!-- Success view -->
-    <div id="doneView" hidden>
+    <div id="doneView">
       <h1 id="doneTitle" tabindex="-1">Account created</h1>
-      <p class="lead" id="doneMsg"></p>
+      <p class="lead" id="doneMsg">
+        Welcome to JewelNest, {{ created_account.full_name }}. Your account is saved and a verification link (valid for 24 hours) has been sent to your email.
+      </p>
       <dl class="sum">
-        <div><dt>Account ID</dt><dd id="doneId"></dd></div>
-        <div><dt>Email</dt><dd id="doneEmail"></dd></div>
+        <div><dt>Account ID</dt><dd id="doneId">{{ created_account.customer_code }}</dd></div>
+        <div><dt>Email</dt><dd id="doneEmail">{{ created_account.email }}</dd></div>
+        <div><dt>Verification Status</dt><dd>Pending verification</dd></div>
       </dl>
-      <a class="btn" id="doneLogin" href="#">Continue to login</a>
+      <a class="btn" id="doneLogin" href="{{ url_for('auth.login') }}">Continue to login</a>
     </div>
+    {% endif %}
 
   </section>
 </main>
 
-<p class="foot">Academic prototype · details stay in this browser · no real accounts are created</p>
+<p class="foot">JewelNest Academic Prototype · Synthetic / demonstrative records only</p>
+{% endblock %}
 
-<script src="script.js"></script>
-</body>
-</html>
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}
