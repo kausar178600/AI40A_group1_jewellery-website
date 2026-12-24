@@ -1,174 +1,208 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JewelNest | My Profile</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}JewelNest | My Profile{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profilemanagment.css') }}">
+{% endblock %}
 
-    <!-- Sidebar -->
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">CUSTOMER MENU</p>
 
-    <aside class="sidebar">
-        <h2>💎 JewelNest</h2>
-        <p class="menu-title">CUSTOMER MENU</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('profile.profile') }}" class="active">My Profile</a>
+  <a href="#addressesSection">My Addresses</a>
+  <a href="{{ url_for('wishlist.view_wishlist') }}">Wishlist ({{ wishlist_count }})</a>
+  <a href="{{ url_for('cart.view_cart') }}">Shopping Cart ({{ cart_count }})</a>
+  <a href="{{ url_for('orders.list_customer_orders') }}">My Orders</a>
+  <a href="{{ url_for('negotiations.list_threads') }}">Negotiations &amp; Chat</a>
+  <a href="{{ url_for('custom_design.list_requests') }}">Custom Designs</a>
+  <a href="{{ url_for('bookings.list_bookings') }}">Wedding Bookings</a>
+  <a href="{{ url_for('manufacturing.customer_progress') }}">Order Progress</a>
+  <a href="{{ url_for('delivery.list_tracking') }}">Delivery Tracking</a>
+  <a href="{{ url_for('returns.list_requests') }}">Returns &amp; Exchanges</a>
+  <a href="{{ url_for('reviews.list_reviews') }}">My Reviews</a>
+  <a href="{{ url_for('helpdesk.list_tickets') }}">Helpdesk Support</a>
+  <a href="{{ url_for('notifications.list_notifications') }}">
+    Notifications ({{ unread_notification_count }})
+  </a>
+  <a href="{{ url_for('auth.verify_email') }}">Email Status</a>
 
-        <a href="#">Dashboard</a>
-        <a href="#" class="active">My Profile</a>
-        <a href="#">My Addresses</a>
-        <a href="#">My Orders</a>
-        <a href="#">Wishlist</a>
-        <a href="#">Notifications</a>
-        <a href="#">Logout</a>
-    </aside>
+  <form method="post" action="{{ url_for('auth.logout') }}" style="margin-top:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" style="width:100%;">Logout</button>
+  </form>
+</aside>
 
-    <!-- Main Content -->
-
-    <main class="main">
-
-        <header>
-            <div>
-                <h1>My Profile</h1>
-                <p>Manage your personal information and delivery addresses.</p>
-            </div>
-
-            <div class="user">
-                👤 Customer Account
-            </div>
-        </header>
-
-        <!-- Profile Information -->
-
-        <section class="card">
-
-            <div class="section-heading">
-                <h2>Personal Information</h2>
-                <span>👤</span>
-            </div>
-
-            <form id="profileForm">
-
-                <div class="form-grid">
-
-                    <div>
-                        <label>Full Name</label>
-                        <input type="text" id="fullName" required>
-                    </div>
-
-                    <div>
-                        <label>Email Address</label>
-                        <input type="email" id="email" disabled>
-                    </div>
-
-                    <div>
-                        <label>Phone Number</label>
-                        <input type="tel" id="phone"
-                               placeholder="98XXXXXXXX" required>
-                    </div>
-
-                    <div>
-                        <label>Date of Birth</label>
-                        <input type="date" id="dob">
-                    </div>
-
-                </div>
-
-                <button type="submit">Save Profile</button>
-
-            </form>
-
-        </section>
-
-        <!-- Delivery Addresses -->
-
-        <section class="card">
-
-            <div class="section-heading">
-                <h2>My Delivery Addresses</h2>
-
-                <button onclick="openAddressForm()">
-                    + Add New Address
-                </button>
-            </div>
-
-            <div class="address-grid" id="addressList">
-            </div>
-
-        </section>
-
-        <!-- Activity -->
-
-        <section class="card">
-            <h2>Recent Activity</h2>
-            <div id="activityLog">
-                <p>No activity recorded yet.</p>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Address Modal -->
-
-    <div class="modal" id="addressModal">
-
-        <div class="modal-content">
-
-            <span class="close" onclick="closeAddressForm()">×</span>
-
-            <h2 id="addressFormTitle">Add Delivery Address</h2>
-
-            <form id="addressForm">
-
-                <input type="hidden" id="addressId">
-
-                <label>Address Type</label>
-                <select id="addressType" required>
-                    <option value="">Select Type</option>
-                    <option value="Home">Home</option>
-                    <option value="Office">Office</option>
-                    <option value="Other">Other</option>
-                </select>
-
-                <label>Full Name</label>
-                <input type="text" id="receiverName"
-                       placeholder="Receiver name" required>
-
-                <label>Phone Number</label>
-                <input type="tel" id="addressPhone"
-                       placeholder="98XXXXXXXX" required>
-
-                <label>Province</label>
-                <input type="text" id="province"
-                       placeholder="Enter province" required>
-
-                <label>City</label>
-                <input type="text" id="city"
-                       placeholder="Enter city" required>
-
-                <label>Area / Street</label>
-                <input type="text" id="street"
-                       placeholder="Enter area or street" required>
-
-                <label>House / Building Details</label>
-                <textarea id="houseDetails"
-                          placeholder="House number, building, landmark"
-                          rows="3"></textarea>
-
-                <label>
-                    <input type="checkbox" id="defaultAddress">
-                    Set as default address
-                </label>
-
-                <button type="submit">Save Address</button>
-
-            </form>
-
-        </div>
-
+<main class="main">
+  <header>
+    <div>
+      <h1>My Profile</h1>
+      <p>Manage your personal information and delivery addresses.</p>
     </div>
 
-    <script src="script.js"></script>
+    <div class="user">
+      👤 {{ profile_user.full_name }} · <strong>{{ profile_user.customer_code }}</strong> ·
+      {% if profile_user.is_email_verified %}
+        <span style="color:#1d7a4f; font-weight:bold;">Verified</span>
+      {% else %}
+        <span style="color:#b3261e; font-weight:bold;">Unverified</span>
+      {% endif %}
+    </div>
+  </header>
 
-</body>
-</html>
+  <!-- Profile Information -->
+  <section class="card">
+    <div class="section-heading">
+      <h2>Personal Information</h2>
+      <span>👤</span>
+    </div>
+
+    <form id="profileForm" method="post" action="{{ url_for('profile.update_profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-grid">
+        <div>
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="full_name"
+                 value="{{ profile_user.full_name }}" required>
+        </div>
+
+        <div>
+          <label for="email">Email Address</label>
+          <input type="email" id="email" value="{{ profile_user.email }}" disabled>
+        </div>
+
+        <div>
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone"
+                 value="{{ profile_user.phone }}" placeholder="98XXXXXXXX" required>
+        </div>
+
+        <div>
+          <label for="dob">Date of Birth</label>
+          <input type="date" id="dob" name="date_of_birth"
+                 value="{{ profile_user.date_of_birth.isoformat() if profile_user.date_of_birth else '' }}">
+        </div>
+      </div>
+
+      <button type="submit">Save Profile</button>
+    </form>
+  </section>
+
+  <!-- Delivery Addresses -->
+  <section class="card" id="addressesSection">
+    <div class="section-heading">
+      <h2>My Delivery Addresses</h2>
+      <button type="button" id="addAddressBtn">+ Add New Address</button>
+    </div>
+
+    <div class="address-grid" id="addressList">
+      {% if addresses %}
+        {% for addr in addresses %}
+          <div class="address-card">
+            <h3>{{ addr.address_type }}</h3>
+            {% if addr.is_default %}
+              <div><span class="default-badge">DEFAULT ADDRESS</span></div>
+            {% endif %}
+            <p style="white-space:pre-line;">{{ addr.receiver_name }}
+{{ addr.phone }}
+{{ addr.street }}, {{ addr.city }}, {{ addr.province }}{% if addr.house_details %}
+{{ addr.house_details }}{% endif %}</p>
+
+            <div class="address-actions">
+              <button type="button"
+                      class="edit-btn js-edit-address"
+                      data-id="{{ addr.id }}"
+                      data-type="{{ addr.address_type }}"
+                      data-receiver="{{ addr.receiver_name }}"
+                      data-phone="{{ addr.phone }}"
+                      data-province="{{ addr.province }}"
+                      data-city="{{ addr.city }}"
+                      data-street="{{ addr.street }}"
+                      data-details="{{ addr.house_details }}"
+                      data-default="{{ 1 if addr.is_default else 0 }}">
+                Edit
+              </button>
+
+              <form method="post" action="{{ url_for('profile.delete_address', address_id=addr.id) }}"
+                    class="jn-inline-form js-delete-address-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="delete-btn">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:#666;">No delivery addresses saved yet. Click "+ Add New Address" to add one.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section class="card">
+    <h2>Recent Activity</h2>
+    <div id="activityLog">
+      {% if activities %}
+        {% for act in activities %}
+          <p>{{ act.created_at }} - {{ act.details }}</p>
+        {% endfor %}
+      {% else %}
+        <p>No activity recorded yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<!-- Address Modal -->
+<div class="modal" id="addressModal" role="dialog" aria-modal="true" aria-labelledby="addressFormTitle">
+  <div class="modal-content">
+    <span class="close" id="closeAddressModal" role="button" tabindex="0" aria-label="Close modal">&times;</span>
+
+    <h2 id="addressFormTitle">Add Delivery Address</h2>
+
+    <form id="addressForm" method="post" action="{{ url_for('profile.add_address') }}"
+          data-add-url="{{ url_for('profile.add_address') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" id="addressId" value="">
+
+      <label for="addressType">Address Type</label>
+      <select id="addressType" name="address_type" required>
+        <option value="">Select Type</option>
+        <option value="Home">Home</option>
+        <option value="Office">Office</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="receiverName">Full Name</label>
+      <input type="text" id="receiverName" name="receiver_name" placeholder="Receiver name" required>
+
+      <label for="addressPhone">Phone Number</label>
+      <input type="tel" id="addressPhone" name="phone" placeholder="98XXXXXXXX" required>
+
+      <label for="province">Province</label>
+      <input type="text" id="province" name="province" placeholder="Enter province" required>
+
+      <label for="city">City</label>
+      <input type="text" id="city" name="city" placeholder="Enter city" required>
+
+      <label for="street">Area / Street</label>
+      <input type="text" id="street" name="street" placeholder="Enter area or street" required>
+
+      <label for="houseDetails">House / Building Details</label>
+      <textarea id="houseDetails" name="house_details" placeholder="House number, building, landmark" rows="3"></textarea>
+
+      <label style="display:flex; align-items:center; gap:8px; margin-top:14px;">
+        <input type="checkbox" id="defaultAddress" name="is_default" value="1">
+        Set as default address
+      </label>
+
+      <button type="submit">Save Address</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profilemanagment.js') }}"></script>
+{% endblock %}

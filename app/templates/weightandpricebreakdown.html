@@ -1,64 +1,163 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JEWELLERY NEST — Metal Rates &amp; Price Breakdown</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="page-wrapper">
-    <!-- Top Navigation Bar -->
-    <header class="navbar">
-      <a href="#" class="brand" id="brandHome">JEWELLERY NEST</a>
-      <nav>
-        <ul class="nav-links">
-          <li><a href="#rates" class="active" onclick="event.preventDefault()">Rates &amp; Pricing</a></li>
-          <li><a href="#about" onclick="event.preventDefault()">About</a></li>
-          <li><a href="#contact" onclick="event.preventDefault()">Contact</a></li>
-        </ul>
-      </nav>
-    </header>
+{% extends "base.html" %}
+{% block title %}JewelNest — Metal Rates &amp; Price Breakdown{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/weightandpricebreakdown.css') }}">
+{% endblock %}
 
-    <main class="main-container">
-      <!-- ===============================================================
-           SECTION 1: DAILY GOLD & SILVER RATES BAR
-      ================================================================ -->
-      <section class="rates-banner" aria-label="Applicable Gold and Silver Rates">
-        <div class="rates-header">
-          <div>
-            <h1 class="page-title">Metal Rates &amp; Transparent Price Breakdown</h1>
-            <p class="rates-subtitle">Understand exactly how every jewellery piece is valued.</p>
+{% block content %}
+<div class="page-wrapper">
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <a href="{{ url_for('catalogue.browse') }}" class="brand" id="brandHome">JEWELNEST</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="{{ url_for('catalogue.browse') }}">Catalogue</a></li>
+        <li><a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a></li>
+        <li><a href="{{ url_for('catalogue.rates_and_pricing') }}" class="active">Rates &amp; Pricing</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- SECTION 1: DAILY GOLD & SILVER RATES BANNER -->
+    <section class="rates-banner" aria-label="Applicable Gold and Silver Rates">
+      <div class="rates-header">
+        <div>
+          <h1 class="page-title">Metal Rates &amp; Transparent Price Breakdown</h1>
+          <p class="rates-subtitle">
+            All rates and prices shown are <strong>indicative / demonstrative</strong> prototype figures (NPR).
+          </p>
+        </div>
+        <div class="rate-timestamp" id="rateTimestamp">
+          <span>Indicative Rates Last Updated</span>
+          <strong>{{ latest_updated.strftime('%d %b %Y, %I:%M %p') if latest_updated else '13 Dec 2026, 10:30 AM' }}</strong>
+        </div>
+      </div>
+
+      <div class="rates-grid" id="ratesGrid">
+        {% for rate in rates %}
+          <div class="rate-card {{ 'highlighted' if rate.purity_id == product.purity_id else '' }}">
+            <div class="rate-metal-name">{{ rate.label }}</div>
+            <div class="rate-value">NPR {{ "{:,.0f}".format(rate.rate_per_gram_npr) }} / g</div>
+            <div class="rate-unit">
+              Approx. NPR {{ "{:,.0f}".format(rate.rate_per_tola_npr) }} per tola (11.664g) · Indicative
+            </div>
           </div>
-          <div class="rate-timestamp" id="rateTimestamp">
-            <!-- Populated by JS -->
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- SECTION 2: PIECE SELECTOR -->
+    <section class="piece-switcher" aria-label="Select a jewellery piece">
+      <span class="switcher-label">Select Jewellery Piece:</span>
+      <div class="switcher-buttons" id="pieceSwitcher">
+        {% for sw in switcher_products %}
+          <a href="{{ url_for('catalogue.product_price_breakdown', product_id=sw.id) }}"
+             class="piece-btn {{ 'active' if sw.id == product.id else '' }}"
+             style="text-decoration:none;">
+            {{ sw.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- SECTION 3: TRANSPARENT PRICE BREAKDOWN VIEW -->
+    <section id="breakdownView" class="breakdown-layout" aria-live="polite">
+      <!-- Left Column: Piece Identity, Separated Purity & Net Weight -->
+      <div class="piece-summary-card">
+        <div class="piece-visual">
+          <img src="{{ product.primary_image_url or url_for('static', filename='images/products/ring_gold_front.svg') }}"
+               alt="{{ product.name }}" style="max-height:140px; object-fit:contain;">
+        </div>
+
+        <h2 class="piece-name">{{ product.name }}</h2>
+        <p class="piece-sku">Reference Code: {{ product.sku }} &bull; {{ product.metal_type }}</p>
+
+        <!-- Purity/fineness and metal weight displayed separately -->
+        <div class="metrics-split">
+          <div class="metric-box">
+            <span class="metric-label">Purity / Fineness</span>
+            <span class="metric-value">{{ product.purity_label }}</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Net Metal Weight</span>
+            <span class="metric-value">{{ "%.2f"|format(product.net_weight_grams) }} g</span>
           </div>
         </div>
 
-        <div class="rates-grid" id="ratesGrid">
-          <!-- Populated by JS -->
+        <div class="applied-rate-note">
+          Applicable Demonstrative Rate: <strong>NPR {{ "{:,.0f}".format(breakdown.rate_per_gram) }} / gram</strong>
+          ({{ product.rate_label }}, updated {{ product.rate_last_updated_at.strftime('%d %b %Y %I:%M %p') if product.rate_last_updated_at else 'N/A' }})
         </div>
-      </section>
+      </div>
 
-      <!-- ===============================================================
-           SECTION 2: PIECE SELECTOR
-      ================================================================ -->
-      <section class="piece-switcher" aria-label="Select a jewellery piece">
-        <span class="switcher-label">Select Jewellery Piece:</span>
-        <div class="switcher-buttons" id="pieceSwitcher"></div>
-      </section>
+      <!-- Right Column: Itemised Cost Breakdown & Indicative Price Notice -->
+      <div class="invoice-card">
+        <div class="invoice-header">
+          <h2 class="invoice-title">Itemised Price Calculation</h2>
+          <span class="indicative-badge">INDICATIVE Estimate Only</span>
+        </div>
 
-      <!-- ===============================================================
-           SECTION 3: TRANSPARENT PRICE BREAKDOWN VIEW
-      ================================================================ -->
-      <section
-        id="breakdownView"
-        class="breakdown-layout"
-        aria-live="polite"
-      ></section>
-    </main>
-  </div>
+        <table class="breakdown-table" aria-label="Itemised Jewellery Price Breakdown">
+          <thead>
+            <tr>
+              <th>Price Component</th>
+              <th class="amount-col">Amount (NPR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for comp in breakdown['items'] %}
+              <tr>
+                <td>
+                  <span class="charge-title">{{ comp.name }}</span>
+                  <span class="charge-formula">{{ comp.formula }}</span>
+                </td>
+                <td class="amount-col">NPR {{ "{:,.0f}".format(comp.amount) }}</td>
+              </tr>
+            {% endfor %}
 
-  <script src="script.js"></script>
-</body>
-</html>
+            <tr class="subtotal-row">
+              <td>Subtotal (Before Tax)</td>
+              <td class="amount-col">NPR {{ "{:,.0f}".format(breakdown.subtotal) }}</td>
+            </tr>
+
+            <tr>
+              <td>
+                <span class="charge-title">Applicable Tax / VAT ({{ breakdown.tax_percent_display }}%)</span>
+                <span class="charge-formula">Calculated on taxable jewellery value</span>
+              </td>
+              <td class="amount-col">NPR {{ "{:,.0f}".format(breakdown.tax_amount) }}</td>
+            </tr>
+
+            <tr class="total-row">
+              <td>
+                Total INDICATIVE Price
+                <span class="total-label-sub">Subject to confirmation by authorised staff</span>
+              </td>
+              <td class="amount-col">NPR {{ "{:,.0f}".format(breakdown.total_indicative) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="staff-notice-box" role="note">
+          <div class="staff-notice-title">Indicative Price &amp; Authorised Staff Confirmation Policy</div>
+          <p class="staff-notice-text">
+            All displayed rates and totals are strictly <strong>indicative / demonstrative</strong> values calculated from the rate timestamped above.
+            <strong>Authorised JewelNest staff must confirm the final binding price</strong> after verifying live shop rates and finished piece weights before any order acceptance.
+          </p>
+        </div>
+
+        <a href="{{ url_for('catalogue.product_detail', identifier=product.slug) }}"
+           class="confirm-btn"
+           style="display:block; text-align:center; text-decoration:none;">
+          Back to Product Details
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/weightandpricebreakdown.js') }}"></script>
+{% endblock %}
