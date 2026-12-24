@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Management Dashboard{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">MANAGEMENT</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}" class="active">Dashboard</a>
+  {% if current_user.role_name == 'admin' %}
+    <a href="{{ url_for('staff_admin.manage_staff') }}">Staff Management</a>
+    <a href="{{ url_for('cms.manage_content') }}">Website Content</a>
+  {% endif %}
+  <a href="{{ url_for('staff_products.list_products') }}">Products</a>
+  <a href="{{ url_for('inventory.view_inventory') }}">Inventory</a>
+  <a href="{{ url_for('orders.staff_orders') }}">Orders</a>
+  <a href="{{ url_for('negotiations.staff_threads') }}">Negotiations</a>
+  <a href="{{ url_for('bookings.staff_bookings') }}">Bookings</a>
+  <a href="{{ url_for('custom_design.staff_requests') }}">Custom Designs</a>
+  <a href="{{ url_for('manufacturing.staff_manufacturing') }}">Manufacturing</a>
+  <a href="{{ url_for('returns.staff_returns') }}">Returns &amp; Reviews</a>
+  <a href="{{ url_for('helpdesk.staff_tickets') }}">Helpdesk</a>
+  <a href="{{ url_for('reports.view_reports') }}">Reports</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Management Dashboard</h1>
+      <p>Live operational summary across orders, enquiries, bookings and inventory.</p>
+      <div id="dashboardLiveTime" class="jn-dashboard-timestamp"></div>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }} ({{ current_user.role_name|title }})</div>
+  </header>
+
+  <section class="stats">
+    <a class="stat-card" href="{{ url_for('orders.staff_orders') }}" style="text-decoration:none;">
+      <p>Total / Pending Orders</p>
+      <h2>{{ metrics.total_orders }} / {{ metrics.pending_orders }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('negotiations.staff_threads') }}" style="text-decoration:none;">
+      <p>Open Price Enquiries</p>
+      <h2>{{ metrics.open_negotiations }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('bookings.staff_bookings') }}" style="text-decoration:none;">
+      <p>Pending / Total Bookings</p>
+      <h2>{{ metrics.pending_bookings }} / {{ metrics.total_bookings }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('inventory.view_inventory') }}" style="text-decoration:none;">
+      <p>Low / Out-of-Stock Alerts</p>
+      <h2>{{ metrics.low_stock_products }} / {{ metrics.out_of_stock_products }}</h2>
+    </a>
+  </section>
+
+  <section class="stats">
+    <a class="stat-card" href="{{ url_for('staff_products.list_products') }}" style="text-decoration:none;">
+      <p>Active Catalogue Products</p>
+      <h2>{{ metrics.active_products }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('custom_design.staff_requests') }}" style="text-decoration:none;">
+      <p>Open Custom Designs</p>
+      <h2>{{ metrics.custom_designs_open }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('returns.staff_returns') }}" style="text-decoration:none;">
+      <p>Pending Returns / Reviews</p>
+      <h2>{{ metrics.pending_returns }} / {{ metrics.pending_reviews }}</h2>
+    </a>
+    <a class="stat-card" href="{{ url_for('helpdesk.staff_tickets') }}" style="text-decoration:none;">
+      <p>Open Helpdesk Cases</p>
+      <h2>{{ metrics.open_helpdesk }}</h2>
+    </a>
+  </section>
+
+  <section class="content">
+    <h2>Quick Navigation</h2>
+    <div class="permissions">
+      <a class="permission-card" href="{{ url_for('reports.view_reports') }}" style="text-decoration:none;">
+        <h3>Reports &amp; Analytics</h3>
+        <p>Filter orders, enquiries and inventory movements by date range or export CSV.</p>
+      </a>
+      <a class="permission-card" href="{{ url_for('inventory.view_inventory') }}" style="text-decoration:none;">
+        <h3>Inventory Oversight</h3>
+        <p>Inspect low-stock and out-of-stock jewellery items and stock audit history.</p>
+      </a>
+      <a class="permission-card" href="{{ url_for('orders.staff_orders') }}" style="text-decoration:none;">
+        <h3>Order Confirmations</h3>
+        <p>Verify stock, confirm final prices, and update dispatch or collection status.</p>
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,41 +1,279 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JEWELLERY NEST — Jewellery Detail View</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="page-wrapper">
-    <!-- Top Navigation Bar -->
-    <header class="navbar">
-      <a href="#" class="brand" id="brandHome">JEWELLERY NEST</a>
-      <nav>
-        <ul class="nav-links">
-          <li><a href="#catalog" id="navCatalog" class="active">Jewellery Pieces</a></li>
-          <li><a href="#about" onclick="event.preventDefault()">About</a></li>
-          <li><a href="#contact" onclick="event.preventDefault()">Contact</a></li>
-        </ul>
-      </nav>
-    </header>
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · JewelNest{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/productdetails.css') }}">
+{% endblock %}
 
-    <main class="main-container">
-      <!-- Piece Switcher Bar (lets you quickly test different pieces & states) -->
-      <section class="piece-switcher" aria-label="Select a jewellery piece to inspect">
-        <span class="switcher-label">Select Piece to View Details:</span>
-        <div class="switcher-buttons" id="pieceSwitcher"></div>
-      </section>
+{% block content %}
+<div class="page-wrapper">
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <a href="{{ url_for('catalogue.browse') }}" class="brand" id="brandHome">JEWELNEST</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="{{ url_for('catalogue.browse') }}" class="active">Jewellery Pieces</a></li>
+        <li><a href="{{ url_for('catalogue.search') }}">Search &amp; Filter</a></li>
+        <li><a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a></li>
+        <li><a href="{{ url_for('catalogue.product_price_breakdown', product_id=product.id) }}">Price Breakdown</a></li>
+      </ul>
+    </nav>
+  </header>
 
-      <!-- Detailed Jewellery Information & Photographs View -->
-      <section
-        id="detailView"
-        class="detail-view"
-        aria-live="polite"
-      ></section>
-    </main>
-  </div>
+  <main class="main-container">
+    <!-- Quick Featured Piece Switcher -->
+    <section class="piece-switcher" aria-label="Quick piece switcher">
+      <span class="switcher-label">Featured Pieces:</span>
+      <div class="switcher-buttons" id="pieceSwitcher">
+        {% for sw in switcher_products %}
+          <a href="{{ url_for('catalogue.product_detail', identifier=sw.slug) }}"
+             class="piece-btn {{ 'active' if sw.id == product.id else '' }}"
+             style="text-decoration:none;">
+            {{ sw.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
 
-  <script src="script.js"></script>
-</body>
-</html>
+    <section id="detailView" class="detail-view">
+      <div class="detail-grid">
+        <!-- Photographs Gallery + Zoom + 360-degree Viewer (US-08 & US-11) -->
+        <div class="gallery-section">
+          <div class="jn-view-tabs" role="tablist" aria-label="Product viewer mode">
+            <button type="button" class="jn-view-tab active" id="tabGalleryBtn" role="tab" aria-selected="true">
+              Photo Gallery &amp; Zoom
+            </button>
+            <button type="button" class="jn-view-tab" id="tab360Btn" role="tab" aria-selected="false">
+              360&deg; Interactive View ({{ frames_360|length }} frames)
+            </button>
+          </div>
+
+          <!-- Gallery Panel -->
+          <div id="galleryPanel">
+            <div class="jn-zoom-controls">
+              <span>Click image or use toggle to zoom in/out</span>
+              <button type="button" class="jn-small-btn" id="zoomToggleBtn">Zoom 2&times;</button>
+            </div>
+
+            <div class="main-photo-stage jn-zoom-stage" id="zoomStage">
+              {% set first_img = gallery_images[0] if gallery_images else None %}
+              <img id="mainGalleryImg"
+                   src="{{ first_img.image_url if first_img else url_for('static', filename='images/products/ring_gold_front.svg') }}"
+                   alt="{{ product.name }} - {{ first_img.caption if first_img else 'Front View' }}">
+              <span class="photo-caption" id="photoCaption">{{ first_img.caption if first_img else 'Front View' }}</span>
+            </div>
+
+            <div class="thumbnail-row">
+              {% for photo in gallery_images %}
+                <button
+                  type="button"
+                  class="thumb-btn {{ 'active' if loop.first else '' }} js-gallery-thumb"
+                  data-src="{{ photo.image_url }}"
+                  data-caption="{{ photo.caption }}"
+                  aria-label="Show {{ photo.caption }}">
+                  <img class="jn-thumb-img" src="{{ photo.image_url }}" alt="{{ photo.caption }}">
+                  <span>{{ photo.caption }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- 360-degree Sequence Panel -->
+          <div id="viewer360Panel" class="hidden"
+               data-frames='{{ frames_360|map(attribute="image_url")|list|tojson }}'>
+            <div class="main-photo-stage" id="stage360" style="cursor:grab; user-select:none;">
+              {% set first_360 = frames_360[0] if frames_360 else first_img %}
+              <img id="img360"
+                   src="{{ first_360.image_url if first_360 else url_for('static', filename='images/products/ring_gold_360_01.svg') }}"
+                   alt="{{ product.name }} 360-degree view"
+                   draggable="false"
+                   style="max-height:290px; object-fit:contain;">
+              <span class="photo-caption" id="caption360">360&deg; Angle 0&deg; (Drag or slide to rotate)</span>
+            </div>
+
+            <div class="jn-360-controls">
+              <button type="button" class="jn-small-btn" id="prev360Btn">&#8592; Rotate</button>
+              <input type="range" id="slider360" min="0"
+                     max="{{ (frames_360|length - 1) if frames_360|length > 0 else 0 }}"
+                     value="0" aria-label="360-degree rotation angle">
+              <button type="button" class="jn-small-btn" id="next360Btn">Rotate &#8594;</button>
+              <button type="button" class="jn-small-btn" id="autoSpinBtn">Auto-Spin</button>
+            </div>
+          </div>
+
+          {% if current_user and current_user.role_name in ['admin', 'shop_staff', 'inventory_staff'] %}
+          <!-- Staff Product Image Upload (US-11 ready for staff sprint) -->
+          <form method="post" action="{{ url_for('catalogue.upload_product_image', product_id=product.id) }}"
+                enctype="multipart/form-data"
+                style="margin-top:16px; padding-top:14px; border-top:1px solid #e2d9c8;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p style="font-size:0.82rem; font-weight:700; margin-bottom:8px;">Staff Upload Product Image (PNG/JPG/WEBP, max 5 MB)</p>
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" required style="margin-bottom:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" name="caption" placeholder="Caption (e.g. Clasp Detail)" style="flex:1; padding:6px 8px; border:1px solid #e2d9c8; border-radius:6px;">
+              <select name="view_type" style="padding:6px 8px; border:1px solid #e2d9c8; border-radius:6px;">
+                <option value="gallery">Gallery Photo</option>
+                <option value="360_frame">360&deg; Frame</option>
+              </select>
+              <button type="submit" class="jn-small-btn">Upload</button>
+            </div>
+          </form>
+          {% endif %}
+        </div>
+
+        <!-- Detailed Jewellery Information -->
+        <div class="info-section">
+          <div class="detail-header-row">
+            <div>
+              <h1 class="detail-title">{{ product.name }}</h1>
+              <p class="detail-sku">SKU: {{ product.sku }} · Category: {{ product.primary_category_name }}</p>
+            </div>
+            <span class="availability-badge {{ 'in-stock' if product.availability_status == 'In Stock' else 'out-of-stock' }}">
+              {{ product.availability_status }}
+            </span>
+          </div>
+
+          <div class="detail-price">
+            NPR {{ "{:,.0f}".format(breakdown.total_indicative) }}
+            <span style="font-size:0.82rem; font-weight:600; color:#7d7068;">(Indicative Estimate)</span>
+          </div>
+
+          <p class="detail-description">{{ product.description }}</p>
+
+          <div class="specs-card">
+            <h2 class="specs-heading">Specifications &amp; Purity</h2>
+            <div class="specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Material</span>
+                <span class="spec-value">{{ product.material }}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Purity / Fineness</span>
+                <span class="spec-value">
+                  {{ product.purity_label }}
+                  {% if product.fineness_per_thousand %}
+                    ({{ product.fineness_per_thousand|int }}/1000 · {{ product.purity_percentage }}%)
+                  {% endif %}
+                </span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Net Metal Weight</span>
+                <span class="spec-value">{{ "%.2f"|format(product.net_weight_grams) }} g</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Stock Status</span>
+                <span class="spec-value">
+                  {{ product.availability_status }}
+                  {% if product.stock_quantity > 0 %} ({{ product.stock_quantity }} available){% endif %}
+                </span>
+              </div>
+            </div>
+
+            {% if product.purity_description %}
+            <div class="size-selector-group">
+              <span class="spec-label">Purity &amp; Hallmark Reference</span>
+              <p style="font-size:0.86rem; color:#7d7068; margin-top:4px;">
+                <strong>{{ product.hallmark_standard }}:</strong> {{ product.purity_description }}
+                <a href="{{ url_for('catalogue.purity_guide') }}" style="color:#a88432; font-weight:600;">Read Purity Guide</a>
+              </p>
+            </div>
+            {% endif %}
+
+            {% if sizes_list %}
+            <div class="size-selector-group">
+              <span class="spec-label">{{ product.size_label }}</span>
+              <div class="size-pills" id="sizePills">
+                {% for sz in sizes_list %}
+                  <button type="button" class="size-chip {{ 'selected' if loop.first else '' }} js-size-chip">
+                    {{ sz }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Gemstone / Non-Metal Components -->
+          <div class="gemstone-card">
+            <h3 class="gemstone-title">Gemstone &amp; Non-Metal Components</h3>
+            {% if product.gemstone_type %}
+              <div class="specs-grid">
+                <div class="spec-item">
+                  <span class="spec-label">Component</span>
+                  <span class="spec-value">{{ product.gemstone_type }}</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Details</span>
+                  <span class="spec-value">{{ product.gemstone_details or 'Natural stone accent' }}</span>
+                </div>
+              </div>
+            {% else %}
+              <p style="font-size:0.9rem; color:#7d7068;">
+                Pure precious metal construction — no gemstones or non-metal components.
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="inquiry-box">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <form method="post" action="{{ url_for('cart.add_item', product_id=product.id) }}" style="flex:1;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('catalogue.product_detail', identifier=product.slug) }}">
+                <button type="submit" class="contact-shop-btn" style="width:100%;" {{ 'disabled' if product.availability_status != 'In Stock' else '' }}>
+                  {{ 'Add to Cart' if product.availability_status == 'In Stock' else 'Out of Stock' }}
+                </button>
+              </form>
+
+              {% if current_user %}
+                <form method="post" action="{{ url_for('wishlist.add_to_wishlist', product_id=product.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ url_for('catalogue.product_detail', identifier=product.slug) }}">
+                  <button type="submit" class="piece-btn">&#9825; Wishlist</button>
+                </form>
+              {% endif %}
+
+              <form method="post" action="{{ url_for('comparison.add_item', product_id=product.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('catalogue.product_detail', identifier=product.slug) }}">
+                <button type="submit" class="piece-btn">+ Compare</button>
+              </form>
+            </div>
+
+            <a href="{{ url_for('catalogue.product_price_breakdown', product_id=product.id) }}"
+               class="contact-shop-btn"
+               style="display:block; text-align:center; text-decoration:none; background:#362f2d;">
+              View Full Weight &amp; Price Breakdown (NPR {{ "{:,.0f}".format(breakdown.total_indicative) }} Indicative)
+            </a>
+
+            {% if current_user %}
+              <a href="{{ url_for('negotiations.list_threads') }}" style="font-size:0.88rem; color:#a88432; font-weight:600;">
+                Negotiate price or chat with shop staff &rarr;
+              </a>
+            {% endif %}
+          </div>
+
+          <!-- Approved Customer Reviews -->
+          <div class="specs-card" style="margin-top:8px;">
+            <h2 class="specs-heading">Customer Reviews ({{ reviews|length }})</h2>
+            {% if reviews %}
+              {% for rev in reviews %}
+                <div style="padding:8px 0; border-bottom:1px solid #e2d9c8;">
+                  <strong>{{ rev.author_name }}</strong> &mdash; {{ rev.rating }}/5 &#9733;
+                  {% if rev.comment %}
+                    <p style="font-size:0.88rem; color:#7d7068; margin-top:4px;">{{ rev.comment }}</p>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <p style="font-size:0.88rem; color:#7d7068;">No published reviews for this piece yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/productdetail.js') }}"></script>
+{% endblock %}
