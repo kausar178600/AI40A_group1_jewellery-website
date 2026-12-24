@@ -1,148 +1,175 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JewelNest - Staff Management</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}JewelNest - Staff Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/adminstrator.css') }}">
+{% endblock %}
 
-    <div class="sidebar">
-        <h2>💎 JewelNest</h2>
-        <p class="menu-title">ADMIN MENU</p>
-        <a href="#">Dashboard</a>
-        <a href="#" class="active">Staff Management</a>
-        <a href="#">Customer Records</a>
-        <a href="#">Inventory</a>
-        <a href="#">Orders</a>
-        <a href="#">Settings</a>
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">ADMIN MENU</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('staff_admin.manage_staff') }}" class="active">Staff Management</a>
+  <a href="{{ url_for('staff_products.list_products') }}">Products</a>
+  <a href="{{ url_for('inventory.view_inventory') }}">Inventory</a>
+  <a href="{{ url_for('orders.staff_orders') }}">Orders</a>
+  <a href="{{ url_for('reports.view_reports') }}">Reports</a>
+  <a href="{{ url_for('cms.manage_content') }}">Website Content</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Staff Management</h1>
+      <p>Manage staff accounts, roles, permissions and account activation.</p>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }} ({{ current_user.role_name }})</div>
+  </header>
+
+  <section class="stats">
+    <div class="stat-card">
+      <p>Total Staff</p>
+      <h2 id="totalStaff">{{ counts.total }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Managers</p>
+      <h2 id="totalManagers">{{ counts.managers }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Shop Staff</p>
+      <h2 id="totalSales">{{ counts.shop_staff }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Inventory / Workshop</p>
+      <h2 id="totalInventory">{{ counts.inventory_staff + counts.workshop_staff }}</h2>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="section-header">
+      <h2>Staff Accounts</h2>
+      <button type="button" id="openStaffModalBtn">+ Add New Staff</button>
     </div>
 
-    <div class="main-content">
-
-        <header>
-            <div>
-                <h1>Staff Management</h1>
-                <p>Manage staff accounts, roles and permissions.</p>
-            </div>
-            <div class="admin">👤 Administrator</div>
-        </header>
-
-        <section class="stats">
-            <div class="stat-card">
-                <h3>Total Staff</h3>
-                <h2 id="totalStaff">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <h3>Managers</h3>
-                <h2 id="totalManagers">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <h3>Sales Staff</h3>
-                <h2 id="totalSales">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <h3>Inventory Staff</h3>
-                <h2 id="totalInventory">0</h2>
-            </div>
-        </section>
-
-        <section class="staff-section">
-
-            <div class="section-header">
-                <h2>Staff Accounts</h2>
-                <button onclick="openForm()">+ Add New Staff</button>
-            </div>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Staff Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="staffTable"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="staff-section">
-            <h2>Role Permissions</h2>
-
-            <div class="permission-list">
-                <div class="permission">
-                    <h3>Manager</h3>
-                    <p>Dashboard, Customers, Orders, Inventory and Reports</p>
-                </div>
-
-                <div class="permission">
-                    <h3>Sales Staff</h3>
-                    <p>Customers, Orders and Sales Records</p>
-                </div>
-
-                <div class="permission">
-                    <h3>Inventory Staff</h3>
-                    <p>Product Management and Stock Records</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="staff-section">
-            <h2>Activity Log</h2>
-            <div id="activityLog"></div>
-        </section>
-
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Staff Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="staffTable">
+          {% for person in staff_list %}
+            <tr>
+              <td>{{ person.customer_code }}</td>
+              <td>{{ person.full_name }}</td>
+              <td>{{ person.email }}</td>
+              <td>{{ person.role_name|replace('_', ' ')|title }}</td>
+              <td>
+                <span class="status {{ 'Active' if person.is_active else 'Inactive' }}">
+                  {{ 'Active' if person.is_active else 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <button type="button"
+                        class="edit-btn js-edit-staff"
+                        data-id="{{ person.id }}"
+                        data-name="{{ person.full_name }}"
+                        data-email="{{ person.email }}"
+                        data-phone="{{ person.phone }}"
+                        data-role="{{ person.role_name }}"
+                        data-status="{{ 'Active' if person.is_active else 'Inactive' }}">
+                  Edit
+                </button>
+                <form method="post" action="{{ url_for('staff_admin.toggle_active', user_id=person.id) }}" class="jn-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="delete-btn">
+                    {{ 'Deactivate' if person.is_active else 'Reactivate' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+  </section>
 
-    <!-- Staff Form -->
-
-    <div class="modal" id="staffModal">
-        <div class="modal-content">
-            <span class="close" onclick="closeForm()">&times;</span>
-
-            <h2 id="formTitle">Add New Staff</h2>
-
-            <form id="staffForm">
-                <input type="hidden" id="editIndex">
-
-                <label>Staff Name</label>
-                <input type="text" id="staffName" required>
-
-                <label>Email Address</label>
-                <input type="email" id="staffEmail" required>
-
-                <label>Password</label>
-                <input type="password" id="staffPassword"
-                       placeholder="Enter password">
-
-                <label>Staff Role</label>
-                <select id="staffRole" required>
-                    <option value="">Select Role</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Sales Staff">Sales Staff</option>
-                    <option value="Inventory Staff">Inventory Staff</option>
-                </select>
-
-                <label>Status</label>
-                <select id="staffStatus">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
-
-                <button type="submit">Save Staff</button>
-            </form>
-        </div>
+  <section class="content">
+    <h2>Role Permissions</h2>
+    <div class="permissions">
+      <div class="permission-card">
+        <h3>Manager</h3>
+        <p>Dashboard, Orders, Enquiries, Bookings, Inventory, Reports</p>
+      </div>
+      <div class="permission-card">
+        <h3>Shop Staff</h3>
+        <p>Products, Orders, Price Negotiations, Bookings, Custom Design, Reviews, Helpdesk</p>
+      </div>
+      <div class="permission-card">
+        <h3>Inventory &amp; Workshop</h3>
+        <p>Stock &amp; Thresholds (Inventory) · Manufacturing Milestones (Workshop)</p>
+      </div>
     </div>
+  </section>
 
-    <script src="script.js"></script>
-</body>
-</html>
+  <section class="content">
+    <h2>Recent Activity Log</h2>
+    <div id="activityLog">
+      {% for act in activity_logs %}
+        <p>{{ act.created_at }} &mdash; [{{ act.actor_role }}] {{ act.details }}</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- Staff Form Modal -->
+<div class="modal" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="modal-box">
+    <span class="close" id="closeStaffModal">&times;</span>
+    <h2 id="formTitle">Add New Staff</h2>
+
+    <form id="staffForm" method="post" action="{{ url_for('staff_admin.save_staff') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" id="staffId" name="staff_id" value="">
+
+      <label for="staffName">Staff Name</label>
+      <input type="text" id="staffName" name="full_name" required>
+
+      <label for="staffEmail">Email Address</label>
+      <input type="email" id="staffEmail" name="email" required>
+
+      <label for="staffPhone">Phone Number</label>
+      <input type="tel" id="staffPhone" name="phone" value="9800000000" required>
+
+      <label for="staffPassword">Password (required for new staff; leave blank to keep existing)</label>
+      <input type="password" id="staffPassword" name="password" placeholder="Min 8 chars with upper, lower, digit, symbol">
+
+      <label for="staffRole">Staff Role</label>
+      <select id="staffRole" name="role_name" required>
+        <option value="">Select Role</option>
+        {% for r in staff_roles %}
+          <option value="{{ r.name }}">{{ r.name|replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="staffStatus">Status</label>
+      <select id="staffStatus" name="status">
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+
+      <button type="submit">Save Staff</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/adminstrator.js') }}"></script>
+{% endblock %}
