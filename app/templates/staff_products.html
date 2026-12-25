@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Product Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff_products.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">CATALOGUE ADMIN</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('staff_products.list_products') }}" class="active">Products</a>
+  <a href="{{ url_for('inventory.view_inventory') }}">Inventory</a>
+  <a href="{{ url_for('orders.staff_orders') }}">Orders</a>
+  <a href="{{ url_for('catalogue.browse') }}">View Storefront</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Product Management</h1>
+      <p>Create, edit, and archive jewellery product records.</p>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="content">
+    <h2>{{ 'Edit Product: ' ~ edit_product.name if edit_product else 'Add New Jewellery Product' }}</h2>
+    <form method="post" action="{{ url_for('staff_products.edit_product', product_id=edit_product.id) if edit_product else url_for('staff_products.create_product') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <div>
+          <label for="pSku">SKU</label>
+          <input type="text" id="pSku" name="sku" value="{{ edit_product.sku if edit_product else '' }}" required placeholder="e.g. JN-RG-901">
+        </div>
+        <div>
+          <label for="pName">Product Name</label>
+          <input type="text" id="pName" name="name" value="{{ edit_product.name if edit_product else '' }}" required>
+        </div>
+        <div>
+          <label for="pMat">Material</label>
+          <input type="text" id="pMat" name="material" value="{{ edit_product.material if edit_product else '22K Gold' }}" required>
+        </div>
+        <div>
+          <label for="pMetal">Metal Type</label>
+          <input type="text" id="pMetal" name="metal_type" value="{{ edit_product.metal_type if edit_product else 'Yellow Gold' }}" required>
+        </div>
+        <div>
+          <label for="pCat">Primary Category</label>
+          <select id="pCat" name="primary_category_id" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {{ 'selected' if edit_product and edit_product.primary_category_id == cat.id else '' }}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="pCol">Collection</label>
+          <select id="pCol" name="collection_id">
+            <option value="">None</option>
+            {% for col in collections %}
+              <option value="{{ col.id }}" {{ 'selected' if edit_product and edit_product.collection_id == col.id else '' }}>{{ col.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="pPur">Purity</label>
+          <select id="pPur" name="purity_id">
+            {% for p in purities %}
+              <option value="{{ p.id }}" {{ 'selected' if edit_product and edit_product.purity_id == p.id else '' }}>{{ p.code|replace('_', ' ') }} — {{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="pNet">Net Weight (grams)</label>
+          <input type="number" step="0.01" min="0.1" id="pNet" name="net_weight_grams" value="{{ edit_product.net_weight_grams if edit_product else '5.00' }}" required>
+        </div>
+        <div>
+          <label for="pMakingType">Making Charge Type</label>
+          <select id="pMakingType" name="making_charge_type">
+            <option value="percentage" {{ 'selected' if edit_product and edit_product.making_charge_type == 'percentage' else '' }}>Percentage (%)</option>
+            <option value="flat" {{ 'selected' if edit_product and edit_product.making_charge_type == 'flat' else '' }}>Flat (NPR)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pMakingVal">Making Charge Value</label>
+          <input type="number" step="0.01" min="0" id="pMakingVal" name="making_charge_value" value="{{ edit_product.making_charge_value if edit_product else '12.00' }}" required>
+        </div>
+        <div>
+          <label for="pStone">Stone Charge (NPR)</label>
+          <input type="number" step="0.01" min="0" id="pStone" name="stone_charge_npr" value="{{ edit_product.stone_charge_npr if edit_product else '0.00' }}">
+        </div>
+        <div>
+          <label for="pHall">Hallmark Fee (NPR)</label>
+          <input type="number" step="0.01" min="0" id="pHall" name="hallmark_fee_npr" value="{{ edit_product.hallmark_fee_npr if edit_product else '350.00' }}">
+        </div>
+        <div>
+          <label for="pStock">Stock Quantity</label>
+          <input type="number" min="0" id="pStock" name="stock_quantity" value="{{ edit_product.stock_quantity if edit_product else '5' }}" required>
+        </div>
+        <div>
+          <label for="pSizes">Sizes / Dimensions</label>
+          <input type="text" id="pSizes" name="sizes_or_dimensions" value="{{ edit_product.sizes_or_dimensions if edit_product else '' }}" placeholder="US 6, US 7, US 8">
+        </div>
+        <div>
+          <label for="pGemType">Gemstone Type (optional)</label>
+          <input type="text" id="pGemType" name="gemstone_type" value="{{ edit_product.gemstone_type or '' if edit_product else '' }}">
+        </div>
+        <div>
+          <label for="pGemDet">Gemstone Details (optional)</label>
+          <input type="text" id="pGemDet" name="gemstone_details" value="{{ edit_product.gemstone_details or '' if edit_product else '' }}">
+        </div>
+      </div>
+
+      <label for="pDesc" style="margin-top:12px;">Description</label>
+      <textarea id="pDesc" name="description" rows="2" required style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">{{ edit_product.description if edit_product else '' }}</textarea>
+
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button type="submit" style="width:auto;">{{ 'Save Product Changes' if edit_product else 'Publish Product' }}</button>
+        {% if edit_product %}
+          <a href="{{ url_for('staff_products.list_products') }}" class="edit-btn" style="padding:12px 18px; text-decoration:none; border-radius:5px;">Cancel Edit</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="content">
+    <div class="jn-product-table-toolbar">
+      <h2 style="margin-bottom:0;">Catalogue Products ({{ products|length }})</h2>
+      <input type="search" id="staffProductSearch" class="jn-product-search" placeholder="Search by SKU, name or category..." aria-label="Search staff products">
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Material / Purity</th>
+            <th>Indicative NPR</th>
+            <th>Stock</th>
+            <th>State</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr class="js-staff-product-row" data-search="{{ p.sku }} {{ p.name }} {{ p.primary_category_name }} {{ p.material }}">
+              <td>{{ p.sku }}</td>
+              <td><a href="{{ url_for('catalogue.product_detail', identifier=p.slug) }}" style="color:#222; font-weight:bold;">{{ p.name }}</a></td>
+              <td>{{ p.primary_category_name }}</td>
+              <td>{{ p.material }} ({{ p.purity_code or 'N/A' }})</td>
+              <td>NPR {{ "{:,.0f}".format(p.indicative_price_npr) }}</td>
+              <td>{{ p.stock_quantity }} ({{ p.availability_status }})</td>
+              <td><span class="status {{ 'Active' if p.is_active else 'Inactive' }}">{{ 'Published' if p.is_active else 'Archived' }}</span></td>
+              <td>
+                <a href="{{ url_for('staff_products.edit_product', product_id=p.id) }}" class="edit-btn" style="padding:7px 12px; text-decoration:none; border-radius:4px;">Edit</a>
+                <form method="post" action="{{ url_for('staff_products.toggle_archive', product_id=p.id) }}" class="jn-inline-form js-toggle-archive-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="delete-btn" style="padding:7px 12px; width:auto; margin:0;">
+                    {{ 'Archive' if p.is_active else 'Restore' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/staff_products.js') }}"></script>
+{% endblock %}
