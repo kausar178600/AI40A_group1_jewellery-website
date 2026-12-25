@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Return &amp; Exchange Requests{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/returns.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('orders.list_customer_orders') }}">Orders</a>
+  <a href="{{ url_for('returns.list_requests') }}" class="active">Returns &amp; Exchanges</a>
+  <a href="{{ url_for('buyback.view_policy') }}">Buyback Policy</a>
+  <a href="{{ url_for('helpdesk.list_tickets') }}">Helpdesk</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Return &amp; Exchange Requests</h1>
+      <p>Request post-purchase returns or size/piece exchanges on eligible orders.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if not is_staff %}
+  <section class="card">
+    <h2>Submit Return / Exchange Request</h2>
+    {% if eligible_items %}
+      <form method="post" action="{{ url_for('returns.submit_request') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div>
+            <label for="retItem">Eligible Purchased Item</label>
+            <select id="retItem" name="order_item_id" required>
+              {% for ei in eligible_items %}
+                <option value="{{ ei.order_item_id }}">{{ ei.order_reference }} — {{ ei.product_name }} ({{ ei.sku }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="retType">Request Type</label>
+            <select id="retType" name="request_type" required>
+              <option value="exchange">Exchange</option>
+              <option value="return">Return</option>
+            </select>
+          </div>
+        </div>
+        <label for="retReason">Reason</label>
+        <input type="text" id="retReason" name="reason" required placeholder="e.g. Ring size adjustment needed / manufacturing defect">
+        <label for="retDetails" style="margin-top:12px;">Supporting Details</label>
+        <textarea id="retDetails" name="supporting_details" rows="3"></textarea>
+        <button type="submit" style="margin-top:12px;">Submit Request</button>
+      </form>
+    {% else %}
+      <p style="color:#666;">You currently have no delivered or ready orders eligible for return or exchange.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ 'All Return / Exchange Requests' if is_staff else 'My Return / Exchange Requests' }}</h2>
+    {% if requests_list %}
+      <div class="address-grid">
+        {% for r in requests_list %}
+          <div class="address-card">
+            <span class="default-badge">{{ r.status|upper }} &middot; {{ r.request_type|upper }}</span>
+            <h3>{{ r.request_reference }} &mdash; {{ r.product_name }}</h3>
+            <p>Order: {{ r.order_reference }} &middot; Reason: {{ r.reason }}</p>
+            {% if r.supporting_details %}<p>{{ r.supporting_details }}</p>{% endif %}
+            {% if r.decision_reason %}<p><strong>Decision Reason:</strong> {{ r.decision_reason }}</p>{% endif %}
+
+            {% if is_staff and r.status == 'pending' %}
+              <form method="post" action="{{ url_for('returns.staff_review', request_reference=r.request_reference) }}" class="jn-return-review-form js-return-review-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" style="margin-bottom:6px;">
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+                <input type="text" name="decision_reason" required placeholder="Recorded decision reason" style="margin-bottom:6px;">
+                <button type="submit">Record Decision</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No return or exchange requests yet.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/returns.js') }}"></script>
+{% endblock %}
