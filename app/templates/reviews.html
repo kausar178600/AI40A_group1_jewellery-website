@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Customer Reviews{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reviews.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('orders.list_customer_orders') }}">Orders</a>
+  <a href="{{ url_for('reviews.list_reviews') }}" class="active">Product Reviews</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Customer Reviews &amp; Ratings</h1>
+      <p>Verified buyers can rate and review purchased pieces; staff moderate before publication.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="card">
+    <h2>My Eligible Purchased Pieces</h2>
+    {% if eligible_purchases %}
+      <div class="address-grid">
+        {% for item in eligible_purchases %}
+          <div class="address-card">
+            <h3>{{ item.product_name }} ({{ item.sku }})</h3>
+            <p>Order: {{ item.order_reference }} ({{ item.order_status|title }})</p>
+            {% if item.review_id %}
+              <span class="default-badge">REVIEW {{ item.moderation_status|upper }} &middot; {{ item.rating }}/5</span>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('reviews.submit_or_edit_review') }}" style="margin-top:8px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="order_item_id" value="{{ item.order_item_id }}">
+              <label>Rating (1-5)</label>
+              <select name="rating" class="js-review-rating" required>
+                {% for r in [5, 4, 3, 2, 1] %}
+                  <option value="{{ r }}" {{ 'selected' if item.rating == r else '' }}>{{ r }} Star{{ 's' if r > 1 else '' }}</option>
+                {% endfor %}
+              </select>
+              <div class="jn-star-preview js-star-preview" aria-hidden="true"></div>
+              <label style="margin-top:8px;">Written Feedback (optional)</label>
+              <textarea name="comment" rows="2">{{ item.comment or '' }}</textarea>
+              <button type="submit" style="margin-top:8px;">{{ 'Update Review' if item.review_id else 'Submit Review' }}</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">Only customers with confirmed or delivered orders can submit a review.</p>
+    {% endif %}
+  </section>
+
+  {% if is_staff %}
+  <section class="card">
+    <h2>Staff Review Moderation Queue</h2>
+    {% if moderation_queue %}
+      <div class="address-grid">
+        {% for rev in moderation_queue %}
+          <div class="address-card">
+            <span class="default-badge">{{ rev.moderation_status|upper }} &middot; {{ rev.rating }}/5</span>
+            <h3>{{ rev.product_name }}</h3>
+            <p>By: {{ rev.author_name }}</p>
+            <p>{{ rev.comment or 'No written comment.' }}</p>
+            <form method="post" action="{{ url_for('reviews.moderate_review', review_id=rev.id) }}" style="display:flex; gap:8px; margin-top:8px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="moderation_status" value="approved">Approve</button>
+              <button type="submit" name="moderation_status" value="rejected" class="delete-btn">Reject</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No reviews in moderation queue.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reviews.js') }}"></script>
+{% endblock %}
