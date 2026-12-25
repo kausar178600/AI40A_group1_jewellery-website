@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Helpdesk &amp; After-Sales Support{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/helpdesk.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('helpdesk.list_tickets') }}" class="active">Helpdesk Support</a>
+  <a href="{{ url_for('returns.list_requests') }}">Returns &amp; Exchanges</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Help Desk &amp; After-Sales Support</h1>
+      <p>Raise support cases for orders, hallmark certificates, sizing, or repairs.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if not is_staff %}
+  <section class="card">
+    <h2>Raise a Support Ticket</h2>
+    <form method="post" action="{{ url_for('helpdesk.submit_ticket') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="hType">Request Type</label>
+          <select id="hType" name="request_type" required>
+            <option value="After-Sales Care">After-Sales Care &amp; Cleaning</option>
+            <option value="Certificate Copy">Hallmark / Assay Certificate Copy</option>
+            <option value="Sizing & Repair">Sizing &amp; Repair</option>
+            <option value="Order Enquiry">Order / Delivery Enquiry</option>
+          </select>
+        </div>
+        <div>
+          <label for="hOrder">Order Reference (optional)</label>
+          <input type="text" id="hOrder" name="order_reference" placeholder="e.g. ORD-100001">
+        </div>
+      </div>
+      <label for="hSub">Subject</label>
+      <input type="text" id="hSub" name="subject" required placeholder="Brief summary of your request">
+      <label for="hDesc" style="margin-top:10px;">Description</label>
+      <textarea id="hDesc" name="description" rows="3" required></textarea>
+      <label for="hFile" style="margin-top:10px;">Supporting Photo (PNG/JPG/WEBP, optional)</label>
+      <input type="file" id="hFile" name="attachment" accept=".png,.jpg,.jpeg,.webp">
+      <button type="submit" style="margin-top:12px;">Submit Support Request</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ 'All Support Cases' if is_staff else 'My Support Cases' }}</h2>
+    {% if tickets %}
+      <div class="address-grid">
+        {% for t in tickets %}
+          <div class="address-card">
+            <span class="default-badge">{{ t.status|replace('_', ' ')|upper }}</span>
+            <h3>{{ t.ticket_reference }} &mdash; {{ t.subject }}</h3>
+            <p>Type: {{ t.request_type }} {% if t.order_reference %}&middot; Order: {{ t.order_reference }}{% endif %}</p>
+            <a href="{{ url_for('helpdesk.view_ticket', ticket_reference=t.ticket_reference) }}"
+               class="edit-btn" style="display:inline-block; padding:8px 14px; text-decoration:none; border-radius:5px;">Open Case</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No support tickets yet.</p>
+    {% endif %}
+  </section>
+
+  {% if active_ticket %}
+  <section class="card">
+    <h2>Case {{ active_ticket.ticket_reference }}: {{ active_ticket.subject }} ({{ active_ticket.status|replace('_', ' ')|upper }})</h2>
+    {% if active_ticket.attachment_url %}
+      <img src="{{ active_ticket.attachment_url }}" alt="Support attachment" style="max-width:240px; border-radius:8px; margin:10px 0;">
+    {% endif %}
+    <div class="jn-ticket-thread">
+      {% for m in messages %}
+        <div class="jn-ticket-msg {{ 'jn-ticket-msg--staff' if m.sender_role != 'customer' else '' }}">
+          <strong>{{ m.sender_name }}</strong> <small style="color:#777;">({{ m.sender_role }} &middot; {{ m.created_at }})</small>
+          <p style="margin-top:4px;">{{ m.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{{ url_for('helpdesk.reply_ticket', ticket_reference=active_ticket.ticket_reference) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if is_staff %}
+        <label for="tStatus">Update Case Status</label>
+        <select id="tStatus" name="status" style="margin-bottom:10px;">
+          {% for st in ['open', 'assigned', 'in_progress', 'resolved', 'closed'] %}
+            <option value="{{ st }}" {{ 'selected' if active_ticket.status == st else '' }}>{{ st|replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <label for="tReply">Reply Message</label>
+      <textarea id="tReply" name="message" rows="2"></textarea>
+      <button type="submit" style="margin-top:10px;">Send Update</button>
+    </form>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/helpdesk.js') }}"></script>
+{% endblock %}

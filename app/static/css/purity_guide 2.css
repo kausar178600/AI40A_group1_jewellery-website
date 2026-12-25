@@ -1,0 +1,31 @@
+@import url("weightandpricebreakdown.css");
+
+/* Purity Guide page-specific controls */
+.jn-purity-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.jn-purity-tab {
+  border: 1px solid #e2d9c8;
+  background: #ffffff;
+  color: #362f2d;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jn-purity-tab.active,
+.jn-purity-tab:hover {
+  background: #c5a049;
+  border-color: #c5a049;
+  color: #ffffff;
+}
+
+.jn-purity-highlight {
+  background: #fff9eb;
+}

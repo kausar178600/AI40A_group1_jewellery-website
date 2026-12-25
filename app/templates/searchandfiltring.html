@@ -1,218 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JewelNest | Search Jewellery</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}JewelNest | Search Jewellery{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/searchandfiltring.css') }}">
+{% endblock %}
 
-    <!-- Navigation Bar -->
+{% block site_header %}
+<nav class="navbar">
+  <h2>💎 JewelNest</h2>
 
-    <nav class="navbar">
-        <h2>💎 JewelNest</h2>
+  <div class="nav-links">
+    <a href="{{ url_for('catalogue.browse') }}">Home</a>
+    <a href="{{ url_for('catalogue.search') }}" class="active">Jewellery</a>
+    <a href="{{ url_for('catalogue.browse_category', slug='wedding') }}">Wedding Collections</a>
+    <a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a>
+    <a href="{{ url_for('catalogue.rates_and_pricing') }}">Metal Rates</a>
+  </div>
+</nav>
+{% endblock %}
 
-        <div class="nav-links">
-            <a href="#">Home</a>
-            <a href="#" class="active">Jewellery</a>
-            <a href="#">Collections</a>
-            <a href="#">My Account</a>
-            <a href="#">Wishlist ♡</a>
-        </div>
-    </nav>
+{% block content %}
+<header class="page-header">
+  <h1>Discover Our Jewellery</h1>
+  <p>Search by name, filter by material, category, purity, price range or availability, and sort results.</p>
+</header>
 
-    <!-- Page Header -->
+<main class="container">
+  <form id="searchFilterForm" method="get" action="{{ url_for('catalogue.search') }}">
+    <!-- Search Section -->
+    <section class="search-section">
+      <input
+        type="search"
+        id="searchInput"
+        name="q"
+        value="{{ keyword }}"
+        placeholder="Search jewellery by name or keyword..."
+        aria-label="Search jewellery by name or keyword"
+      >
+      <button id="searchBtn" type="submit">Search</button>
+    </section>
 
-    <header class="page-header">
-        <h1>Discover Our Jewellery</h1>
-        <p>Find the perfect jewellery for every special moment.</p>
-    </header>
-
-    <main class="container">
-
-        <!-- Search Section -->
-
-        <section class="search-section">
-            <input
-                type="search"
-                id="searchInput"
-                placeholder="Search jewellery by name or keyword..."
-            >
-
-            <button id="searchBtn">Search</button>
-        </section>
-
-        <div class="shop-layout">
-
-            <!-- Filters Sidebar -->
-
-            <aside class="filters">
-
-                <div class="filter-heading">
-                    <h2>Filters</h2>
-                    <button id="clearFilters">Clear All</button>
-                </div>
-
-                <!-- Material -->
-
-                <div class="filter-group">
-                    <h3>Material</h3>
-
-                    <label>
-                        <input type="checkbox" name="material" value="Gold">
-                        Gold
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="material" value="Silver">
-                        Silver
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="material" value="Diamond">
-                        Diamond
-                    </label>
-                </div>
-
-                <!-- Category -->
-
-                <div class="filter-group">
-                    <h3>Category</h3>
-
-                    <label>
-                        <input type="checkbox" name="category" value="Ring">
-                        Rings
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="category" value="Necklace">
-                        Necklaces
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="category" value="Earring">
-                        Earrings
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="category" value="Bracelet">
-                        Bracelets
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="category" value="Bangle">
-                        Bangles
-                    </label>
-                </div>
-
-                <!-- Purity -->
-
-                <div class="filter-group">
-                    <h3>Purity</h3>
-
-                    <label>
-                        <input type="checkbox" name="purity" value="24K">
-                        24K
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="purity" value="22K">
-                        22K
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="purity" value="18K">
-                        18K
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="purity" value="16K">
-                        16K
-                    </label>
-                </div>
-
-                <!-- Price -->
-
-                <div class="filter-group">
-                    <h3>Price Range (NPR)</h3>
-
-                    <label>Minimum Price</label>
-                    <input type="number" id="minPrice"
-                           placeholder="Minimum price" min="0">
-
-                    <label>Maximum Price</label>
-                    <input type="number" id="maxPrice"
-                           placeholder="Maximum price" min="0">
-                </div>
-
-                <!-- Availability -->
-
-                <div class="filter-group">
-                    <h3>Availability</h3>
-
-                    <label>
-                        <input type="checkbox" id="availableOnly">
-                        In Stock Only
-                    </label>
-                </div>
-
-                <button id="applyFilters" class="apply-btn">
-                    Apply Filters
-                </button>
-
-            </aside>
-
-            <!-- Product Section -->
-
-            <section class="products-section">
-
-                <div class="results-header">
-
-                    <div>
-                        <h2>Our Jewellery Collection</h2>
-                        <p id="resultCount">Showing products</p>
-                    </div>
-
-                    <div class="sort-box">
-                        <label for="sortSelect">Sort By:</label>
-
-                        <select id="sortSelect">
-                            <option value="default">Default</option>
-                            <option value="low">Price: Low to High</option>
-                            <option value="high">Price: High to Low</option>
-                            <option value="newest">Newest First</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <!-- Active Filters -->
-
-                <div id="activeFilters"></div>
-
-                <!-- Products -->
-
-                <div class="product-grid" id="productGrid"></div>
-
-                <div id="noResults" class="no-results">
-                    <h2>No Jewellery Found</h2>
-                    <p>Try changing your search or removing filters.</p>
-                </div>
-
-            </section>
-
+    <div class="shop-layout">
+      <!-- Filters Sidebar -->
+      <aside class="filters">
+        <div class="filter-heading">
+          <h2>Filters</h2>
+          <a href="{{ url_for('catalogue.search') }}" id="clearFilters" style="text-decoration:none; display:inline-block;">Clear All</a>
         </div>
 
-    </main>
+        <!-- Material -->
+        <div class="filter-group">
+          <h3>Material</h3>
+          {% for mat in ['Gold', 'Silver', 'Diamond'] %}
+            <label>
+              <input type="checkbox" name="material" value="{{ mat }}" {{ 'checked' if mat in selected_materials else '' }}>
+              {{ mat }}
+            </label>
+          {% endfor %}
+        </div>
 
-    <footer>
-        <h2>💎 JewelNest</h2>
-        <p>Discover elegance. Celebrate every moment.</p>
-        <p>© 2026 JewelNest. All Rights Reserved.</p>
-    </footer>
+        <!-- Category -->
+        <div class="filter-group">
+          <h3>Category</h3>
+          {% for cat in categories %}
+            <label>
+              <input type="checkbox" name="category" value="{{ cat.slug }}" {{ 'checked' if cat.slug in selected_categories else '' }}>
+              {{ cat.name }}
+            </label>
+          {% endfor %}
+        </div>
 
-    <script src="script.js"></script>
+        <!-- Purity -->
+        <div class="filter-group">
+          <h3>Purity</h3>
+          {% for p in purities %}
+            <label>
+              <input type="checkbox" name="purity" value="{{ p.code }}" {{ 'checked' if p.code in selected_purities else '' }}>
+              {{ p.code|replace('_', ' ') }}
+            </label>
+          {% endfor %}
+        </div>
 
-</body>
-</html>
+        <!-- Price -->
+        <div class="filter-group">
+          <h3>Price Range (NPR)</h3>
+          <label for="minPrice">Minimum Price</label>
+          <input type="number" id="minPrice" name="min_price" value="{{ min_price_raw }}" placeholder="Minimum price" min="0">
+
+          <label for="maxPrice">Maximum Price</label>
+          <input type="number" id="maxPrice" name="max_price" value="{{ max_price_raw }}" placeholder="Maximum price" min="0">
+        </div>
+
+        <!-- Availability -->
+        <div class="filter-group">
+          <h3>Availability</h3>
+          <label>
+            <input type="checkbox" id="availableOnly" name="available_only" value="1" {{ 'checked' if available_only else '' }}>
+            In Stock Only
+          </label>
+        </div>
+
+        <button id="applyFilters" type="submit" class="apply-btn">Apply Filters</button>
+      </aside>
+
+      <!-- Product Section -->
+      <section class="products-section">
+        <div class="results-header">
+          <div>
+            <h2>Our Jewellery Collection</h2>
+            <p id="resultCount">Showing {{ products|length }} of {{ total_count }} products (indicative pricing)</p>
+          </div>
+
+          <div class="sort-box">
+            <label for="sortSelect">Sort By:</label>
+            <select id="sortSelect" name="sort">
+              <option value="default" {{ 'selected' if sort == 'default' else '' }}>Default</option>
+              <option value="low" {{ 'selected' if sort == 'low' else '' }}>Price: Low to High</option>
+              <option value="high" {{ 'selected' if sort == 'high' else '' }}>Price: High to Low</option>
+              <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Newest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filters (Removable Chips) -->
+        {% if active_chips %}
+        <div id="activeFilters">
+          {% for chip in active_chips %}
+            <a href="{{ chip.remove_url }}" class="filter-tag" style="text-decoration:none;">&#10005; {{ chip.label }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Products -->
+        {% if products %}
+          <div class="product-grid" id="productGrid">
+            {% for product in products %}
+              <div class="product-card">
+                <div class="product-image">
+                  <img src="{{ product.primary_image_url or url_for('static', filename='images/products/ring_gold_front.svg') }}"
+                       alt="{{ product.name }}" loading="lazy" style="object-fit:contain; padding:12px;">
+                </div>
+                <div class="product-info">
+                  <h3>{{ product.name }}</h3>
+                  <p>Material: {{ product.material }}</p>
+                  <p>Category: {{ product.primary_category_name }}</p>
+                  <p>Purity: {{ product.purity_code|replace('_', ' ') if product.purity_code else 'N/A' }}</p>
+                  <div class="price">NPR {{ "{:,.0f}".format(product.indicative_price_npr) }}</div>
+                  <p class="stock {{ 'out-stock' if product.availability_status != 'In Stock' else '' }}">
+                    {{ product.availability_status }}
+                  </p>
+                  <a href="{{ url_for('catalogue.product_detail', identifier=product.slug) }}"
+                     class="view-btn"
+                     style="display:block; text-align:center; text-decoration:none; background:#d4af37; color:#111; font-weight:bold; padding:12px; border-radius:5px;">
+                    View Details
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div id="noResults" class="no-results" style="display:block;">
+            <h2>No Jewellery Found</h2>
+            <p>Try changing your search keyword or removing applied filters.</p>
+            <a href="{{ url_for('catalogue.search') }}" class="jn-btn-primary" style="margin-top:12px;">Reset Search &amp; Filters</a>
+          </div>
+        {% endif %}
+
+        {% if total_pages > 1 %}
+          <nav class="jn-pagination" aria-label="Search results pagination">
+            {% for p in range(1, total_pages + 1) %}
+              <a href="{{ url_for('catalogue.search', q=keyword, material=selected_materials, category=selected_categories, purity=selected_purities, min_price=min_price_raw, max_price=max_price_raw, available_only='1' if available_only else none, sort=sort, page=p) }}"
+                 class="jn-page-link {{ 'active' if p == page else '' }}">{{ p }}</a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+      </section>
+    </div>
+  </form>
+</main>
+
+<footer>
+  <h2>💎 JewelNest</h2>
+  <p>Discover elegance. Celebrate every moment. All displayed rates &amp; prices are indicative / demonstrative.</p>
+  <p>&copy; 2026 JewelNest. All Rights Reserved.</p>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/searchandfiltring.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found (404) · JewelNest{% endblock %}
+
+{% block content %}
+<main class="jn-error-wrap">
+  <section class="jn-error-card" aria-labelledby="err404Title">
+    <span class="jn-error-code">Error 404</span>
+    <h1 id="err404Title">Page or Jewellery Piece Not Found</h1>
+    <p>The page or jewellery item you requested could not be found. It may have moved or is no longer available.</p>
+    <div class="jn-error-actions">
+      <a class="jn-btn-primary" href="{{ url_for('catalogue.browse') }}">Browse Collections</a>
+      <a class="jn-btn-secondary" href="{{ url_for('catalogue.search') }}">Search Jewellery</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

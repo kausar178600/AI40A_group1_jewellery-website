@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Price Negotiation &amp; Chat{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/negotiations.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('negotiations.list_threads') }}" class="active">Negotiations &amp; Chat</a>
+  <a href="{{ url_for('orders.staff_orders') if is_staff else url_for('orders.list_customer_orders') }}">Orders</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Price Negotiation &amp; Shop Chat</h1>
+      <p>Discuss jewellery details or propose an offer with authorised JewelNest staff.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if not is_staff %}
+  <section class="card">
+    <h2>Start a New Price Enquiry / Negotiation</h2>
+    <form method="post" action="{{ url_for('negotiations.start_thread') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="negSubject">Subject</label>
+          <input type="text" id="negSubject" name="subject" required placeholder="e.g. Offer for Classic Solitaire Ring">
+        </div>
+        <div>
+          <label for="negPrice">Proposed Offer (NPR, optional)</label>
+          <input type="number" step="0.01" min="1" id="negPrice" name="proposed_price_npr" placeholder="e.g. 92000">
+        </div>
+        <div>
+          <label for="negProduct">Related Product (optional)</label>
+          <select id="negProduct" name="product_id">
+            <option value="">None</option>
+            {% for p in products %}
+              <option value="{{ p.id }}">{{ p.name }} (NPR {{ "{:,.0f}".format(p.indicative_price_npr) }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="negOrder">Related Order (optional)</label>
+          <select id="negOrder" name="order_id">
+            <option value="">None</option>
+            {% for o in orders %}
+              <option value="{{ o.id }}">{{ o.order_reference }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <label for="negMessage">Message</label>
+      <textarea id="negMessage" name="message" rows="3" required placeholder="Enter your enquiry or offer details..."></textarea>
+      <button type="submit" style="margin-top:12px;">Send Enquiry</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Conversations</h2>
+    {% if threads %}
+      <div class="address-grid">
+        {% for t in threads %}
+          <div class="address-card">
+            <span class="default-badge">{{ t.offer_status|upper }}</span>
+            <h3>{{ t.subject }}</h3>
+            {% if is_staff %}<p>Customer: {{ t.customer_name }}</p>{% endif %}
+            {% if t.product_name %}<p>Product: {{ t.product_name }}</p>{% endif %}
+            {% if t.proposed_price_npr %}<p>Latest Offer: <strong>NPR {{ "{:,.0f}".format(t.proposed_price_npr) }}</strong></p>{% endif %}
+            <a href="{{ url_for('negotiations.view_thread', negotiation_id=t.id) }}" class="edit-btn" style="display:inline-block; padding:8px 14px; text-decoration:none; border-radius:5px;">Open Chat</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No negotiation conversations yet.</p>
+    {% endif %}
+  </section>
+
+  {% if active_thread %}
+  <section class="card">
+    <h2>Conversation: {{ active_thread.subject }} ({{ active_thread.offer_status|upper }})</h2>
+    <div class="jn-chat-log">
+      {% for m in messages %}
+        <div class="jn-chat-bubble {{ 'jn-chat-bubble--staff' if m.sender_role != 'customer' else '' }}">
+          <strong>{{ m.sender_name }}</strong> <small class="jn-chat-meta">({{ m.sender_role }} &middot; {{ m.created_at }})</small>
+          {% if m.proposed_price_npr %}<div class="jn-offer-chip">Proposed Price: NPR {{ "{:,.0f}".format(m.proposed_price_npr) }}</div>{% endif %}
+          <p style="margin-top:4px;">{{ m.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{{ url_for('negotiations.post_message', negotiation_id=active_thread.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="replyPrice">Proposed / Counter Price (NPR, optional)</label>
+          <input type="number" step="0.01" min="1" id="replyPrice" name="proposed_price_npr">
+        </div>
+        {% if is_staff %}
+        <div>
+          <label for="offerStatus">Offer Decision</label>
+          <select id="offerStatus" name="offer_status">
+            {% for st in ['open', 'countered', 'accepted', 'declined'] %}
+              <option value="{{ st }}" {{ 'selected' if active_thread.offer_status == st else '' }}>{{ st|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+      <label for="replyMsg">Reply Message</label>
+      <textarea id="replyMsg" name="message" rows="3" required></textarea>
+      <button type="submit" style="margin-top:12px;">Send Reply</button>
+    </form>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/negotiations.js') }}"></script>
+{% endblock %}

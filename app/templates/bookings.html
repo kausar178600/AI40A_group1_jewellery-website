@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Wedding Jewellery Consultations{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bookings.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse_category', slug='wedding') }}">Wedding Collection</a>
+  <a href="{{ url_for('bookings.list_bookings') }}" class="active">Wedding Bookings</a>
+  <a href="{{ url_for('orders.list_customer_orders') }}">My Orders</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Wedding Jewellery Consultations</h1>
+      <p>Reserve a private bridal consultation and track appointment confirmation.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if not is_staff %}
+  <section class="card">
+    <h2>Book a Wedding Consultation</h2>
+    <form method="post" action="{{ url_for('bookings.create_booking') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="bDate">Preferred Date</label>
+          <input type="date" id="bDate" name="preferred_date" required>
+        </div>
+        <div>
+          <label for="bTime">Preferred Time</label>
+          <input type="time" id="bTime" name="preferred_time" required>
+        </div>
+        <div>
+          <label for="bName">Contact Name</label>
+          <input type="text" id="bName" name="contact_name" value="{{ current_user.full_name }}" required>
+        </div>
+        <div>
+          <label for="bPhone">Contact Phone</label>
+          <input type="tel" id="bPhone" name="contact_phone" value="{{ current_user.phone }}" required>
+        </div>
+      </div>
+      <label for="bInterests">Wedding Collection Interests</label>
+      <input type="text" id="bInterests" name="wedding_interests" placeholder="e.g. 22K Bridal Choker, Couple Rings, Mangalsutra">
+      <label for="bProducts" style="margin-top:12px;">Select Wedding Pieces to Preview (optional)</label>
+      <select id="bProducts" name="selected_products" multiple style="min-height:90px;">
+        {% for wp in wedding_products %}
+          <option value="{{ wp.id }}">{{ wp.name }} ({{ wp.sku }})</option>
+        {% endfor %}
+      </select>
+      <label for="bNotes" style="margin-top:12px;">Additional Notes</label>
+      <textarea id="bNotes" name="notes" rows="2"></textarea>
+      <button type="submit" style="margin-top:14px;">Request Consultation</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ 'All Consultation Bookings' if is_staff else 'My Consultation Bookings' }}</h2>
+    {% if bookings %}
+      <div class="address-grid">
+        {% for b in bookings %}
+          <div class="address-card">
+            <span class="default-badge">{{ b.status|upper }}</span>
+            <h3>{{ b.booking_reference }} &mdash; {{ b.preferred_date }} at {{ b.preferred_time }}</h3>
+            <p>Contact: {{ b.contact_name }} ({{ b.contact_phone }})</p>
+            {% if b.wedding_interests %}<p>Interests: {{ b.wedding_interests }}</p>{% endif %}
+            {% if b.staff_note %}<p><strong>Staff Note:</strong> {{ b.staff_note }}</p>{% endif %}
+
+            {% if is_staff %}
+              <form method="post" action="{{ url_for('bookings.staff_update_status', booking_reference=b.booking_reference) }}" style="margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" style="margin-bottom:8px;">
+                  {% for st in ['accepted', 'rescheduled', 'declined', 'completed'] %}
+                    <option value="{{ st }}" {{ 'selected' if b.status == st else '' }}>{{ st|title }}</option>
+                  {% endfor %}
+                </select>
+                <input type="date" name="preferred_date" value="{{ b.preferred_date }}" style="margin-bottom:8px;">
+                <input type="time" name="preferred_time" value="{{ b.preferred_time }}" style="margin-bottom:8px;">
+                <input type="text" name="staff_note" value="{{ b.staff_note }}" placeholder="Staff response note" style="margin-bottom:8px;">
+                <button type="submit">Update Booking</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No wedding bookings recorded yet.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/bookings.js') }}"></script>
+{% endblock %}

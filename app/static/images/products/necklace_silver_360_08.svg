@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="925 Silver necklace 360 angle 315 degrees">
+  <defs>
+    <radialGradient id="gbg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#F5F7FA"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" rx="18" fill="url(#gbg)"/>
+  <g transform="translate(160,150)"><path d="M -65.1,-70 C -65.1,30 -35,70 0,70 C 35,70 65.1,30 65.1,-70" fill="none" stroke="#7E8691" stroke-width="11" stroke-linecap="round"/><path d="M -53.4,-64 C -53.4,18 -26,54 0,54 C 26,54 53.4,18 53.4,-64" fill="none" stroke="#5A626D" stroke-width="3" stroke-dasharray="6 6"/><circle cx="0" cy="88" r="22" fill="#E2E6EC" stroke="#7E8691" stroke-width="7"/><polygon points="0,74 11,88 0,102 -11,88" fill="#2E6B3E" stroke="#5A626D" stroke-width="2"/></g><text x="16" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#7D7068">360° Frame 8/8 (315°)</text>
+</svg>

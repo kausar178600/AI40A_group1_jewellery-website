@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Manufacturing Progress{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manufacturing.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'WORKSHOP' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('manufacturing.customer_progress') }}" class="active">Manufacturing Progress</a>
+  <a href="{{ url_for('orders.list_customer_orders') }}">Orders</a>
+  <a href="{{ url_for('custom_design.list_requests') }}">Custom Designs</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Jewellery Manufacturing Progress</h1>
+      <p>Monitor crafting milestones recorded by authorised workshop staff.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if is_staff %}
+  <section class="card">
+    <h2>Record Workshop Milestone</h2>
+    <form method="post" action="{{ url_for('manufacturing.record_milestone') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="mTargetType">Target Type</label>
+          <select id="mTargetType" name="target_type" required>
+            <option value="order">Order Request</option>
+            <option value="custom">Custom Design Request</option>
+          </select>
+        </div>
+        <div>
+          <label for="mTargetId">Order or Custom Request</label>
+          <select id="mTargetId" name="target_id" required>
+            {% for o in orders %}
+              <option value="{{ o.id }}" data-kind="order">Order: {{ o.order_reference }}</option>
+            {% endfor %}
+            {% for c in custom_requests %}
+              <option value="{{ c.id }}" data-kind="custom">Custom: {{ c.request_reference }} ({{ c.jewellery_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="mStage">Milestone Stage</label>
+          <input type="text" id="mStage" name="milestone_stage" required placeholder="e.g. Casting, Stone Setting, Polishing, Hallmarking">
+        </div>
+        <div>
+          <label for="mStatus">Status</label>
+          <select id="mStatus" name="status" required>
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="ready">Ready</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <label for="mNote">Workshop Note (optional)</label>
+      <textarea id="mNote" name="note" rows="2"></textarea>
+      <button type="submit" style="margin-top:12px;">Record Milestone</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Recorded Milestones</h2>
+    {% if milestones %}
+      <div class="address-grid">
+        {% for m in milestones %}
+          <div class="address-card">
+            <span class="default-badge">{{ m.status|replace('_', ' ')|upper }}</span>
+            <h3>{{ m.milestone_stage }}</h3>
+            <p>Reference: <strong>{{ m.order_reference or m.custom_reference }}</strong></p>
+            <p>Recorded: {{ m.recorded_at }} &middot; By: {{ m.staff_name }}</p>
+            {% if m.note %}<p>{{ m.note }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No manufacturing milestones recorded yet.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/manufacturing.js') }}"></script>
+{% endblock %}

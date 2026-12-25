@@ -1,0 +1,17 @@
+@import url("profilemanagment.css");
+
+/* Manufacturing Progress page-specific styles */
+.jn-milestone-status--ready {
+  background: #e8f3ea;
+  color: #1f5c30;
+}
+
+.jn-milestone-status--in_progress {
+  background: #eef5f9;
+  color: #0e5a6b;
+}
+
+.jn-milestone-status--cancelled {
+  background: #fdf2f1;
+  color: #9e2a22;
+}

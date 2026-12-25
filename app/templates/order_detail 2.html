@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_reference }} · JewelNest{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">ORDER DETAILS</p>
+  <a href="{{ url_for('orders.staff_orders') if is_staff else url_for('orders.list_customer_orders') }}" class="active">Back to Orders</a>
+  <a href="{{ url_for('delivery.view_order_tracking', order_reference=order.order_reference) }}">Delivery Tracking</a>
+  <a href="{{ url_for('manufacturing.customer_progress') }}">Manufacturing Progress</a>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Order {{ order.order_reference }}</h1>
+      <p>Status: <strong>{{ order.status|replace('_', ' ')|title }}</strong> &middot; Placed {{ order.created_at }}</p>
+    </div>
+    <div class="user">
+      {% if order.confirmed_price_npr %}
+        Confirmed: <strong>NPR {{ "{:,.0f}".format(order.confirmed_price_npr) }}</strong>
+      {% else %}
+        Indicative: <strong>NPR {{ "{:,.0f}".format(order.total_indicative_npr) }}</strong>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Requested Items</h2>
+    <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:10px; border-bottom:1px solid #eee;">Product</th>
+          <th style="text-align:left; padding:10px; border-bottom:1px solid #eee;">SKU</th>
+          <th style="text-align:left; padding:10px; border-bottom:1px solid #eee;">Qty</th>
+          <th style="text-align:left; padding:10px; border-bottom:1px solid #eee;">Unit Indicative</th>
+          <th style="text-align:left; padding:10px; border-bottom:1px solid #eee;">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td style="padding:10px; border-bottom:1px solid #eee;">{{ it.product_name }}</td>
+            <td style="padding:10px; border-bottom:1px solid #eee;">{{ it.sku }}</td>
+            <td style="padding:10px; border-bottom:1px solid #eee;">{{ it.quantity }}</td>
+            <td style="padding:10px; border-bottom:1px solid #eee;">NPR {{ "{:,.0f}".format(it.unit_indicative_npr) }}</td>
+            <td style="padding:10px; border-bottom:1px solid #eee;">NPR {{ "{:,.0f}".format(it.line_total_npr) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if order.customer_notes %}<p style="margin-top:14px; color:#555;"><strong>Customer Notes:</strong> {{ order.customer_notes }}</p>{% endif %}
+    {% if order.staff_notes %}<p style="margin-top:8px; color:#555;"><strong>Staff Notes:</strong> {{ order.staff_notes }}</p>{% endif %}
+  </section>
+
+  {% if tracking %}
+  <section class="card">
+    <h2>Fulfilment &amp; Tracking</h2>
+    <p><strong>Mode:</strong> {{ tracking.fulfilment_mode|title }} &middot; <strong>Status:</strong> {{ tracking.status|replace('_', ' ')|title }}</p>
+    <p><strong>Reference:</strong> {{ tracking.tracking_reference }} &middot; <strong>Updated:</strong> {{ tracking.status_timestamp }}</p>
+    {% if tracking.collection_instructions %}<p>{{ tracking.collection_instructions }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if is_staff and current_user.role_name in ['admin', 'manager', 'shop_staff'] %}
+  <section class="card">
+    <h2>Staff Order Confirmation &amp; Status Update</h2>
+    <form method="post" action="{{ url_for('orders.staff_update_order', order_reference=order.order_reference) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="orderStatus">Order Status</label>
+          <select id="orderStatus" name="status">
+            {% for st in ['pending', 'confirmed', 'in_progress', 'ready', 'dispatched', 'delivered', 'cancelled'] %}
+              <option value="{{ st }}" {{ 'selected' if order.status == st else '' }}>{{ st|replace('_', ' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="confirmedPrice">Confirmed Final Price (NPR)</label>
+          <input type="number" step="0.01" id="confirmedPrice" name="confirmed_price_npr"
+                 value="{{ order.confirmed_price_npr or order.total_indicative_npr }}">
+        </div>
+      </div>
+      <label for="staffNotes">Staff Confirmation Notes</label>
+      <textarea id="staffNotes" name="staff_notes" rows="2">{{ order.staff_notes }}</textarea>
+      <button type="submit" style="margin-top:12px;">Update Order</button>
+    </form>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/orders.js') }}"></script>
+{% endblock %}

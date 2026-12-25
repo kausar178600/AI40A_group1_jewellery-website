@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Custom Jewellery Design{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/custom_design.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('custom_design.list_requests') }}" class="active">Custom Designs</a>
+  <a href="{{ url_for('manufacturing.customer_progress') }}">Manufacturing Progress</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Custom Jewellery Design Requests</h1>
+      <p>Submit bespoke specifications and reference sketches, review quotations, and approve designs.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  {% if not is_staff %}
+  <section class="card">
+    <h2>Submit Custom Design Preferences</h2>
+    <form method="post" action="{{ url_for('custom_design.submit_request') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="jType">Jewellery Type</label>
+          <input type="text" id="jType" name="jewellery_type" required placeholder="Ring, Necklace, Bangle...">
+        </div>
+        <div>
+          <label for="mType">Metal</label>
+          <input type="text" id="mType" name="metal_type" required placeholder="Yellow Gold, Rose Gold, Silver">
+        </div>
+        <div>
+          <label for="pCode">Purity</label>
+          <select id="pCode" name="purity_code" required>
+            <option value="24K">24K</option>
+            <option value="22K" selected>22K</option>
+            <option value="18K">18K</option>
+            <option value="925_SILVER">925 Silver</option>
+          </select>
+        </div>
+        <div>
+          <label for="tSize">Size / Dimensions</label>
+          <input type="text" id="tSize" name="target_size" placeholder="e.g. US 7 or 18 inches">
+        </div>
+      </div>
+      <label for="dPref">Design Preferences &amp; Notes</label>
+      <textarea id="dPref" name="design_preferences" rows="3" required placeholder="Describe pattern, stones, engraving, weight target..."></textarea>
+
+      <label for="refImg" style="margin-top:12px;">Reference Image / Sketch (PNG, JPG, WEBP — optional)</label>
+      <input type="file" id="refImg" name="reference_image" accept=".png,.jpg,.jpeg,.webp">
+
+      <button type="submit" style="margin-top:14px;">Submit Design Request</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{{ 'All Custom Design Requests' if is_staff else 'My Custom Design Requests' }}</h2>
+    {% if requests_list %}
+      <div class="address-grid">
+        {% for req in requests_list %}
+          <div class="address-card">
+            <span class="default-badge">{{ req.status|replace('_', ' ')|upper }}</span>
+            <h3>{{ req.request_reference }} &mdash; {{ req.jewellery_type }}</h3>
+            <p>{{ req.metal_type }} ({{ req.purity_code }}) &middot; Size: {{ req.target_size or 'N/A' }}</p>
+            {% if req.estimated_quote_npr %}<p>Indicative Quote: <strong>NPR {{ "{:,.0f}".format(req.estimated_quote_npr) }}</strong></p>{% endif %}
+            <a href="{{ url_for('custom_design.view_request', request_reference=req.request_reference) }}"
+               class="edit-btn" style="display:inline-block; padding:8px 14px; text-decoration:none; border-radius:5px;">Open Details</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No custom design requests submitted yet.</p>
+    {% endif %}
+  </section>
+
+  {% if selected %}
+  <section class="card">
+    <h2>Details: {{ selected.request_reference }}</h2>
+    <p><strong>Preferences:</strong> {{ selected.design_preferences }}</p>
+    {% if selected.reference_image_url %}
+      <div style="margin:12px 0;">
+        <img src="{{ selected.reference_image_url }}" alt="Custom design reference" style="max-width:260px; border-radius:8px; border:1px solid #ddd;">
+      </div>
+    {% endif %}
+    {% if selected.feasibility_note %}<p><strong>Feasibility Review:</strong> {{ selected.feasibility_note }}</p>{% endif %}
+    {% if selected.estimated_quote_npr %}<p><strong>Estimated Quotation:</strong> NPR {{ "{:,.0f}".format(selected.estimated_quote_npr) }} (Indicative)</p>{% endif %}
+
+    {% if not is_staff and selected.status in ['quoted', 'feasible'] %}
+    <form method="post" action="{{ url_for('custom_design.customer_decision', request_reference=selected.request_reference) }}" style="margin-top:14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="custDecNote">Comments (optional)</label>
+      <textarea id="custDecNote" name="customer_decision_note" rows="2"></textarea>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button type="submit" name="decision" value="approved">Approve Design &amp; Quote</button>
+        <button type="submit" name="decision" value="changes_requested" class="edit-btn">Request Changes</button>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if is_staff %}
+    <form method="post" action="{{ url_for('custom_design.staff_review', request_reference=selected.request_reference) }}" style="margin-top:16px; border-top:1px solid #eee; padding-top:14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h3>Staff Feasibility &amp; Quotation</h3>
+      <div class="form-grid" style="margin-top:10px;">
+        <div>
+          <label for="revStatus">Status</label>
+          <select id="revStatus" name="status">
+            {% for st in ['feasible', 'not_feasible', 'quoted', 'in_production', 'completed'] %}
+              <option value="{{ st }}" {{ 'selected' if selected.status == st else '' }}>{{ st|replace('_', ' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="revQuote">Estimated Quotation (NPR)</label>
+          <input type="number" step="0.01" id="revQuote" name="estimated_quote_npr" value="{{ selected.estimated_quote_npr or '' }}">
+        </div>
+      </div>
+      <label for="revNote">Feasibility Note</label>
+      <textarea id="revNote" name="feasibility_note" rows="2">{{ selected.feasibility_note }}</textarea>
+      <button type="submit" style="margin-top:10px;">Save Staff Review</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/custom_design.js') }}"></script>
+{% endblock %}

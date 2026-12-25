@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Inventory Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">INVENTORY</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('inventory.view_inventory') }}" class="active">Inventory Control</a>
+  <a href="{{ url_for('staff_products.list_products') }}">Products</a>
+  <a href="{{ url_for('catalogue.browse') }}">View Storefront</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Inventory &amp; Stock Management</h1>
+      <p>Update stock levels, configure low-stock thresholds, and audit stock movements.</p>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="stats">
+    <div class="stat-card">
+      <p>Active SKUs</p>
+      <h2>{{ items|length }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Low-Stock Flagged</p>
+      <h2>{{ low_count }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Out of Stock</p>
+      <h2>{{ out_count }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Recent Stock Logs</p>
+      <h2>{{ logs|length }}</h2>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="jn-inventory-toolbar">
+      <h2 style="margin-bottom:0;">Stock &amp; Availability Records</h2>
+      <div class="jn-inventory-pills" role="group" aria-label="Stock alert filters">
+        <button type="button" class="jn-inv-pill active js-inv-filter" data-flag="all">All</button>
+        <button type="button" class="jn-inv-pill js-inv-filter" data-flag="low">Low Stock</button>
+        <button type="button" class="jn-inv-pill js-inv-filter" data-flag="out">Out of Stock</button>
+      </div>
+      <input type="search" id="invSearchInput" placeholder="Search SKU or item..." style="max-width:240px;" aria-label="Search inventory">
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product</th>
+            <th>Status / Flag</th>
+            <th>Adjust Stock &amp; Threshold</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+            {% set is_out = it.stock_quantity <= 0 %}
+            {% set is_low = (not is_out) and (it.stock_quantity <= it.low_stock_threshold) %}
+            <tr class="js-inv-row" data-flag="{{ 'out' if is_out else ('low' if is_low else 'ok') }}" data-search="{{ it.sku }} {{ it.name }} {{ it.category_name }}">
+              <td>{{ it.sku }}</td>
+              <td>{{ it.name }} ({{ it.category_name }})</td>
+              <td>
+                <span class="status {{ 'Inactive' if is_out else ('Active' if not is_low else '') }}"
+                      style="{{ 'background:#fff6dd; color:#8a6200;' if is_low else '' }}">
+                  {% if is_out %}Out of Stock{% elif is_low %}Low Stock ({{ it.stock_quantity }}){% else %}In Stock ({{ it.stock_quantity }}){% endif %}
+                </span>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('inventory.update_stock', product_id=it.id) }}" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="number" name="stock_quantity" min="0" value="{{ it.stock_quantity }}" style="width:80px; padding:6px;" aria-label="Quantity for {{ it.name }}">
+                  <input type="number" name="low_stock_threshold" min="0" value="{{ it.low_stock_threshold }}" style="width:70px; padding:6px;" title="Low stock threshold" aria-label="Threshold for {{ it.name }}">
+                  <input type="text" name="reason" required placeholder="Reason for change" style="width:180px; padding:6px;" aria-label="Reason for {{ it.name }}">
+                  <button type="submit" style="width:auto; margin:0; padding:7px 12px;">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>Stock Change History</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Product</th>
+            <th>Change</th>
+            <th>Reason</th>
+            <th>Recorded By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in logs %}
+            <tr>
+              <td>{{ l.created_at }}</td>
+              <td>{{ l.sku }} — {{ l.product_name }}</td>
+              <td>{{ l.previous_quantity }} &rarr; {{ l.new_quantity }} ({{ '+' if l.change_delta > 0 else '' }}{{ l.change_delta }})</td>
+              <td>{{ l.reason }}</td>
+              <td>{{ l.staff_name }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+{% endblock %}

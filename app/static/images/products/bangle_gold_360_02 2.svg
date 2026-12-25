@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="22K/24K Gold bangle 360 angle 45 degrees">
+  <defs>
+    <radialGradient id="gbg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FBF6EB"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" rx="18" fill="url(#gbg)"/>
+  <g transform="translate(160,160) rotate(9.9)"><ellipse cx="0" cy="-14" rx="65.1" ry="52" fill="none" stroke="#C5A049" stroke-width="13"/><ellipse cx="0" cy="18" rx="65.1" ry="52" fill="none" stroke="#9B7A2C" stroke-width="10"/><circle cx="-32.5" cy="58" r="6" fill="#F3E1B2" stroke="#9B7A2C" stroke-width="2"/><circle cx="32.5" cy="58" r="6" fill="#F3E1B2" stroke="#9B7A2C" stroke-width="2"/></g><text x="16" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#7D7068">360° Frame 2/8 (45°)</text>
+</svg>

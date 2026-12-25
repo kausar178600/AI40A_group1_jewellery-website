@@ -1,0 +1,44 @@
+@import url("weightandpricebreakdown.css");
+
+/* Gold & Silver Buyback Policy styles */
+.jn-policy-document {
+  background: #ffffff;
+  border: 1px solid #e2d9c8;
+  border-radius: 10px;
+  padding: 20px;
+  white-space: pre-line;
+  line-height: 1.7;
+  color: #362f2d;
+}
+
+.jn-buyback-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.jn-buyback-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.jn-buyback-weight {
+  width: 180px;
+}
+
+.jn-buyback-form label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.jn-buyback-form select,
+.jn-buyback-form input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e2d9c8;
+  border-radius: 8px;
+}

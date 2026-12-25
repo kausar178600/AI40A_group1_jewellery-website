@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Delivery &amp; Collection Tracking{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/delivery.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF DESK' if is_staff else 'CUSTOMER MENU' }}</p>
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('orders.list_customer_orders') }}">Orders</a>
+  <a href="{{ url_for('delivery.list_tracking') }}" class="active">Delivery Tracking</a>
+  <a href="{{ url_for('returns.list_requests') }}">Returns &amp; Exchanges</a>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>Delivery &amp; Collection Tracking</h1>
+      <p>Track dispatch, in-transit, ready-for-collection, and delivered timestamps.</p>
+    </div>
+    <div class="user">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="card">
+    <h2>{{ 'All Order Fulfilments' if is_staff else 'My Order Deliveries' }}</h2>
+    {% if deliveries %}
+      <div class="jn-delivery-filters" role="group" aria-label="Filter by fulfilment mode">
+        <button type="button" class="jn-delivery-pill active js-delivery-filter" data-mode="all">All</button>
+        <button type="button" class="jn-delivery-pill js-delivery-filter" data-mode="delivery">Delivery</button>
+        <button type="button" class="jn-delivery-pill js-delivery-filter" data-mode="collection">Showroom Collection</button>
+      </div>
+      <div class="address-grid">
+        {% for d in deliveries %}
+          <div class="address-card js-delivery-card" data-mode="{{ d.fulfilment_mode or 'delivery' }}">
+            <span class="default-badge">{{ (d.status or 'preparing')|replace('_', ' ')|upper }}</span>
+            <h3>{{ d.order_reference }}</h3>
+            {% if is_staff and d.customer_name %}<p>Customer: {{ d.customer_name }}</p>{% endif %}
+            <p>Mode: {{ (d.fulfilment_mode or 'delivery')|title }}</p>
+            {% if d.tracking_reference %}<p>Tracking Ref: <strong>{{ d.tracking_reference }}</strong></p>{% endif %}
+            {% if d.collection_instructions %}<p>{{ d.collection_instructions }}</p>{% endif %}
+            {% if d.status_timestamp %}<p><small>Updated: {{ d.status_timestamp }}</small></p>{% endif %}
+
+            {% if is_staff %}
+              <form method="post" action="{{ url_for('delivery.staff_update_tracking', order_reference=d.order_reference) }}" style="margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="fulfilment_mode" style="margin-bottom:6px;">
+                  <option value="delivery" {{ 'selected' if d.fulfilment_mode == 'delivery' else '' }}>Delivery</option>
+                  <option value="collection" {{ 'selected' if d.fulfilment_mode == 'collection' else '' }}>Showroom Collection</option>
+                </select>
+                <select name="status" style="margin-bottom:6px;">
+                  {% for st in ['preparing', 'dispatched', 'in_transit', 'ready_for_collection', 'delivered'] %}
+                    <option value="{{ st }}" {{ 'selected' if d.status == st else '' }}>{{ st|replace('_', ' ')|title }}</option>
+                  {% endfor %}
+                </select>
+                <input type="text" name="tracking_reference" value="{{ d.tracking_reference or '' }}" placeholder="Tracking reference" style="margin-bottom:6px;">
+                <input type="text" name="collection_instructions" value="{{ d.collection_instructions or '' }}" placeholder="Delivery / collection instructions" style="margin-bottom:6px;">
+                <button type="submit">Save Tracking Update</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No orders available to track yet.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/delivery.js') }}"></script>
+{% endblock %}

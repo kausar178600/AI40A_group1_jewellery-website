@@ -1,0 +1,13 @@
+@import url("profilemanagment.css");
+
+/* Returns & Exchanges page-specific styles */
+.jn-return-review-form {
+  margin-top: 10px;
+  border-top: 1px solid #eeeeee;
+  padding-top: 10px;
+}
+
+.jn-return-review-form select,
+.jn-return-review-form input {
+  margin-bottom: 8px;
+}

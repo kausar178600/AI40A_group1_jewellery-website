@@ -1,0 +1,14 @@
+@import url("adminstrator.css");
+
+/* Website Content Management (CMS) styles */
+.jn-cms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.jn-cms-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,14 @@
+@import url("profilemanagment.css");
+
+/* Customer Reviews & Moderation styles */
+.jn-review-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.jn-star-preview {
+  color: #b28b20;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}

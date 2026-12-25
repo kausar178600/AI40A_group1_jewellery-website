@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="925 Silver ring 360 angle 90 degrees">
+  <defs>
+    <radialGradient id="gbg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#F5F7FA"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" rx="18" fill="url(#gbg)"/>
+  <g transform="translate(160,175) rotate(14.0)"><ellipse cx="0" cy="0" rx="21.8" ry="78" fill="none" stroke="#7E8691" stroke-width="18"/><ellipse cx="0" cy="0" rx="21.8" ry="78" fill="none" stroke="#5A626D" stroke-width="2.5"/><polygon points="0,-104 22,-76 0,-56 -22,-76" fill="#D9EFEF" stroke="#5A626D" stroke-width="3.5"/><circle cx="0" cy="-78" r="5" fill="#FFFFFF" fill-opacity="0.7"/></g><text x="16" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#7D7068">360° Frame 3/8 (90°)</text>
+</svg>

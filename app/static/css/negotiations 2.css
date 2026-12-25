@@ -1,0 +1,35 @@
+@import url("profilemanagment.css");
+
+/* Price Negotiation & Shop Chat styles */
+.jn-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.jn-chat-bubble {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #eeeeee;
+  background: #fffdf7;
+}
+
+.jn-chat-bubble--staff {
+  background: #f2f6f8;
+  border-color: #dce7ed;
+}
+
+.jn-chat-meta {
+  color: #777777;
+  font-size: 0.82rem;
+}
+
+.jn-offer-chip {
+  margin-top: 4px;
+  font-weight: 700;
+  color: #8b6a17;
+}

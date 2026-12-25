@@ -1,0 +1,35 @@
+@import url("adminstrator.css");
+
+/* Reports & Analytics styles (including readable print format) */
+.jn-report-filter-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.jn-print-btn {
+  background: #362f2d !important;
+  color: #ffffff !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+@media print {
+  .sidebar,
+  .jn-utility-bar,
+  .jn-print-hide {
+    display: none !important;
+  }
+
+  .main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .content,
+  .stat-card {
+    box-shadow: none !important;
+    border: 1px solid #dddddd;
+  }
+}

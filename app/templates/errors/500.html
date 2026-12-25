@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Server Error (500) · JewelNest{% endblock %}
+
+{% block content %}
+<main class="jn-error-wrap">
+  <section class="jn-error-card" aria-labelledby="err500Title">
+    <span class="jn-error-code">Error 500</span>
+    <h1 id="err500Title">Something Went Wrong</h1>
+    <p>We hit an unexpected issue while processing your request. Please try again in a moment.</p>
+    <div class="jn-error-actions">
+      <a class="jn-btn-primary" href="{{ url_for('catalogue.browse') }}">Return to Catalogue</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}JewelNest | Notifications{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">CUSTOMER MENU</p>
+
+  <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+  <a href="{{ url_for('profile.profile') }}">My Profile</a>
+  <a href="{{ url_for('profile.profile') }}#addressesSection">My Addresses</a>
+  <a href="{{ url_for('notifications.list_notifications') }}" class="active">
+    Notifications ({{ unread_notification_count }})
+  </a>
+  <a href="{{ url_for('auth.verify_email') }}">Email Status</a>
+
+  <form method="post" action="{{ url_for('auth.logout') }}" style="margin-top:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" style="width:100%;">Logout</button>
+  </form>
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>My Notifications</h1>
+      <p>Track account verification, password updates, profile edits and address changes.</p>
+    </div>
+
+    <div class="user">
+      🔔 <strong>{{ unread_count }}</strong> Unread
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="section-heading" style="flex-wrap:wrap; gap:12px;">
+      <div class="jn-notif-filter-group">
+        <a href="{{ url_for('notifications.list_notifications', status='all') }}"
+           class="jn-page-link {{ 'active' if status_filter == 'all' else '' }}">All</a>
+        <a href="{{ url_for('notifications.list_notifications', status='unread') }}"
+           class="jn-page-link {{ 'active' if status_filter == 'unread' else '' }}">Unread</a>
+        <a href="{{ url_for('notifications.list_notifications', status='read') }}"
+           class="jn-page-link {{ 'active' if status_filter == 'read' else '' }}">Read</a>
+      </div>
+
+      {% if unread_count > 0 %}
+      <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Mark All as Read</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if notifications %}
+      <div class="jn-notif-list">
+        {% for item in notifications %}
+          <article class="address-card jn-notif-item {{ 'jn-notif-item--read' if item.is_read else '' }}">
+            <div>
+              <span class="default-badge {{ 'jn-notif-badge--read' if item.is_read else '' }}">
+                {{ 'READ' if item.is_read else 'UNREAD' }} · {{ item.event_type|replace('_', ' ')|upper }}
+              </span>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.message }}</p>
+              <small class="jn-notif-time">{{ item.created_at }}</small>
+            </div>
+
+            {% if not item.is_read %}
+            <form method="post" action="{{ url_for('notifications.mark_read', notification_id=item.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="edit-btn">Mark as Read</button>
+            </form>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:#666;">No notifications match this filter.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+{% endblock %}

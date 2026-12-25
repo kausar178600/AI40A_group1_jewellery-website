@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Gold &amp; Silver Purity Guide{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/purity_guide.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <header class="navbar">
+    <a href="{{ url_for('catalogue.browse') }}" class="brand">JEWELNEST</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="{{ url_for('catalogue.browse') }}">Catalogue</a></li>
+        <li><a href="{{ url_for('catalogue.search') }}">Search</a></li>
+        <li><a href="{{ url_for('catalogue.purity_guide') }}" class="active">Purity Guide</a></li>
+        <li><a href="{{ url_for('catalogue.rates_and_pricing') }}">Rates &amp; Pricing</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <section class="rates-banner">
+      <div class="rates-header">
+        <div>
+          <h1 class="page-title">Gold &amp; Silver Purity Reference Guide</h1>
+          <p class="rates-subtitle">
+            Understand fineness markings (24K, 22K, 18K, 16K, 925 Sterling &amp; 999 Silver) before choosing your piece.
+          </p>
+        </div>
+        <div class="rate-timestamp">
+          <span>Demo Rates Last Updated</span>
+          <strong>{{ latest_updated.strftime('%d %b %Y, %I:%M %p') if latest_updated else '13 Dec 2026, 10:30 AM' }}</strong>
+        </div>
+      </div>
+
+      <div class="staff-notice-box" role="note" style="margin-bottom:0;">
+        <div class="staff-notice-title">Indicative / Demonstrative Reference Notice</div>
+        <p class="staff-notice-text">
+          Metal rates shown below are <strong>indicative / demonstrative</strong> prototype figures only and do not represent live market feeds.
+          Physical hallmark verification and final pricing are confirmed by authorised JewelNest staff.
+        </p>
+      </div>
+    </section>
+
+    <section class="invoice-card" style="margin-bottom:24px;">
+      <div class="invoice-header">
+        <h2 class="invoice-title">Precious Metal Purity Standards</h2>
+        <span class="indicative-badge">Reference Data</span>
+      </div>
+
+      <div class="jn-purity-controls" role="group" aria-label="Filter purity by metal">
+        <button type="button" class="jn-purity-tab active js-purity-filter" data-metal="all">All Metals</button>
+        <button type="button" class="jn-purity-tab js-purity-filter" data-metal="gold">Gold Standards</button>
+        <button type="button" class="jn-purity-tab js-purity-filter" data-metal="silver">Silver Standards</button>
+      </div>
+
+      <table class="breakdown-table" aria-label="Gold and silver purity reference table">
+        <thead>
+          <tr>
+            <th>Code &amp; Name</th>
+            <th>Metal</th>
+            <th>Fineness</th>
+            <th>Purity %</th>
+            <th>Hallmark Reference</th>
+            <th>Recommended Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in purities %}
+            <tr class="js-purity-row" data-metal="{{ p.metal_type }}">
+              <td>
+                <span class="charge-title">{{ p.code|replace('_', ' ') }} — {{ p.name }}</span>
+                <span class="charge-formula">{{ p.description }}</span>
+              </td>
+              <td>{{ p.metal_type }}</td>
+              <td>{{ p.fineness_per_thousand|int }} / 1000</td>
+              <td>{{ p.purity_percentage }}%</td>
+              <td>{{ p.hallmark_standard }}</td>
+              <td>{{ p.recommended_use }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="rates-banner" style="margin-bottom:0;">
+      <h2 class="invoice-title" style="margin-bottom:14px;">Demonstrative Metal Rates (NPR)</h2>
+      <div class="rates-grid">
+        {% for rate in rates %}
+          <div class="rate-card">
+            <div class="rate-metal-name">{{ rate.label }}</div>
+            <div class="rate-value">NPR {{ "{:,.0f}".format(rate.rate_per_gram_npr) }} / g</div>
+            <div class="rate-unit">
+              Approx. NPR {{ "{:,.0f}".format(rate.rate_per_tola_npr) }} per tola · {{ rate.source_note }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/purity_guide.js') }}"></script>
+{% endblock %}

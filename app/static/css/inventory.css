@@ -1,0 +1,46 @@
+@import url("adminstrator.css");
+
+/* Inventory Control page-specific styles */
+.jn-inventory-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.jn-inventory-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jn-inv-pill {
+  border: 1px solid #dddddd;
+  background: #ffffff;
+  color: #333333;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jn-inv-pill.active {
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #151515;
+}
+
+.jn-stock-low {
+  background: #fff6dd;
+  color: #8a6200;
+}
+
+.jn-inv-inline-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Website Content Management{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">WEBSITE CMS</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('staff_admin.manage_staff') }}">Staff Management</a>
+  <a href="{{ url_for('cms.manage_content') }}" class="active">Website Content</a>
+  <a href="{{ url_for('buyback.view_policy') }}">View Buyback Policy</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Website Content, Banners &amp; Policies</h1>
+      <p>Create, publish, schedule, and archive promotional banners, notices, and shop policies.</p>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="content">
+    <h2 id="cmsFormHeading">Create or Update Content Item</h2>
+    <form id="cmsForm" method="post" action="{{ url_for('cms.save_content') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" id="cmsContentId" name="content_id" value="">
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+        <div>
+          <label for="cType">Content Type</label>
+          <select id="cType" name="content_type" required>
+            <option value="banner">Banner</option>
+            <option value="notice">Notice</option>
+            <option value="policy">Policy</option>
+          </select>
+        </div>
+        <div>
+          <label for="cStatus">Publication Status</label>
+          <select id="cStatus" name="status" required>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div>
+          <label for="cTitle">Title</label>
+          <input type="text" id="cTitle" name="title" required placeholder="e.g. Festive Gold Showcase">
+        </div>
+        <div>
+          <label for="cPromo">Promo Link (optional)</label>
+          <input type="text" id="cPromo" name="promo_link" placeholder="/category/gold">
+        </div>
+        <div>
+          <label for="cStart">Start Date (optional)</label>
+          <input type="date" id="cStart" name="start_date">
+        </div>
+        <div>
+          <label for="cEnd">End Date (optional)</label>
+          <input type="date" id="cEnd" name="end_date">
+        </div>
+        <div>
+          <label for="cEff">Effective Date (optional)</label>
+          <input type="date" id="cEff" name="effective_date">
+        </div>
+        <div>
+          <label for="cImg">Banner Image Path (optional)</label>
+          <input type="text" id="cImg" name="image_url" placeholder="/static/images/products/bridal_gold_front.svg">
+        </div>
+      </div>
+
+      <label for="cBody" style="margin-top:10px;">Body Text</label>
+      <textarea id="cBody" name="body" rows="3" required style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;"></textarea>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button type="submit" style="width:auto;">Save Content</button>
+        <button type="button" id="cmsResetBtn" class="edit-btn" style="display:none; width:auto;">Cancel Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="content">
+    <h2>All Content Records ({{ contents|length }})</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Title &amp; Slug</th>
+            <th>Schedule</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in contents %}
+            <tr>
+              <td>{{ c.content_type|title }}</td>
+              <td><strong>{{ c.title }}</strong><br><small style="color:#777;">{{ c.slug }}</small></td>
+              <td>{{ c.start_date or 'Always' }} &rarr; {{ c.end_date or 'Ongoing' }}</td>
+              <td>
+                <span class="status {{ 'Active' if c.status == 'published' else 'Inactive' }}">{{ c.status|title }}</span>
+              </td>
+              <td>
+                <div class="jn-cms-actions">
+                  <button type="button"
+                          class="edit-btn js-edit-cms"
+                          data-id="{{ c.id }}"
+                          data-type="{{ c.content_type }}"
+                          data-status="{{ c.status }}"
+                          data-title="{{ c.title }}"
+                          data-promo="{{ c.promo_link or '' }}"
+                          data-start="{{ c.start_date or '' }}"
+                          data-end="{{ c.end_date or '' }}"
+                          data-eff="{{ c.effective_date or '' }}"
+                          data-img="{{ c.image_url or '' }}"
+                          data-body="{{ c.body }}"
+                          style="width:auto; margin:0; padding:7px 12px;">Edit</button>
+                  <form method="post" action="{{ url_for('cms.set_status', content_id=c.id) }}" class="jn-inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% if c.status != 'published' %}
+                      <button type="submit" name="status" value="published" style="width:auto; margin:0; padding:7px 12px;">Publish</button>
+                    {% endif %}
+                    {% if c.status != 'archived' %}
+                      <button type="submit" name="status" value="archived" class="delete-btn" style="width:auto; margin:0; padding:7px 12px;">Archive</button>
+                    {% endif %}
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cms.js') }}"></script>
+{% endblock %}

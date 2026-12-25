@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — {{ 'Staff Order Management' if staff_mode else 'My Orders' }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+{% endblock %}
+
+{% block content %}
+<aside class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">{{ 'STAFF MENU' if staff_mode else 'CUSTOMER MENU' }}</p>
+  {% if staff_mode %}
+    <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('orders.staff_orders') }}" class="active">Orders</a>
+    <a href="{{ url_for('negotiations.staff_threads') }}">Negotiations</a>
+    <a href="{{ url_for('bookings.staff_bookings') }}">Bookings</a>
+    <a href="{{ url_for('custom_design.staff_requests') }}">Custom Designs</a>
+    <a href="{{ url_for('staff_products.list_products') }}">Products</a>
+    <a href="{{ url_for('inventory.view_inventory') }}">Inventory</a>
+  {% else %}
+    <a href="{{ url_for('catalogue.browse') }}">Browse Catalogue</a>
+    <a href="{{ url_for('profile.profile') }}">My Profile</a>
+    <a href="{{ url_for('cart.view_cart') }}">Shopping Cart ({{ cart_count }})</a>
+    <a href="{{ url_for('orders.list_customer_orders') }}" class="active">My Orders</a>
+    <a href="{{ url_for('delivery.list_tracking') }}">Delivery Tracking</a>
+    <a href="{{ url_for('returns.list_requests') }}">Returns &amp; Exchanges</a>
+  {% endif %}
+</aside>
+
+<main class="main">
+  <header>
+    <div>
+      <h1>{{ 'Customer Order Requests' if staff_mode else 'My Order Requests' }}</h1>
+      <p>Track indicative totals, staff price confirmation, and order status.</p>
+    </div>
+    <div class="{{ 'admin' if staff_mode else 'user' }}">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="{{ 'content' if staff_mode else 'card' }}">
+    {% if orders %}
+      <div class="jn-orders-toolbar">
+        <h2>Orders ({{ orders|length }})</h2>
+        <input type="search" id="orderSearchInput" class="jn-orders-search" placeholder="Filter by ORD ref or status..." aria-label="Filter orders">
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="jn-orders-table">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Reference</th>
+              {% if staff_mode %}<th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Customer</th>{% endif %}
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Items</th>
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Indicative Total</th>
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Confirmed Price</th>
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Status</th>
+              <th style="text-align:left; padding:12px; border-bottom:1px solid #eee;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              <tr class="js-order-row" data-search="{{ o.order_reference }} {{ o.customer_name|default('') }} {{ o.status }}">
+                <td style="padding:12px; border-bottom:1px solid #eee;"><strong>{{ o.order_reference }}</strong></td>
+                {% if staff_mode %}<td style="padding:12px; border-bottom:1px solid #eee;">{{ o.customer_name }}</td>{% endif %}
+                <td style="padding:12px; border-bottom:1px solid #eee;">{{ o.item_count }}</td>
+                <td style="padding:12px; border-bottom:1px solid #eee;">NPR {{ "{:,.0f}".format(o.total_indicative_npr) }}</td>
+                <td style="padding:12px; border-bottom:1px solid #eee;">
+                  {% if o.confirmed_price_npr %}NPR {{ "{:,.0f}".format(o.confirmed_price_npr) }}{% else %}Pending staff check{% endif %}
+                </td>
+                <td style="padding:12px; border-bottom:1px solid #eee;">{{ o.status|replace('_', ' ')|title }}</td>
+                <td style="padding:12px; border-bottom:1px solid #eee;">
+                  <a href="{{ url_for('orders.view_order_detail', order_reference=o.order_reference) }}" style="font-weight:bold; color:#b28b20;">View Details</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:#666;">No order requests found yet.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/orders.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,41 @@
+@import url("profilemanagment.css");
+
+/* Notifications page-specific styles */
+.jn-notif-filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jn-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jn-notif-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #fffdf7;
+}
+
+.jn-notif-item--read {
+  background: #fafafa;
+  border-left-color: #cccccc;
+}
+
+.jn-notif-badge--read {
+  background: #e8f3ea;
+  color: #2e6b3e;
+}
+
+.jn-notif-item h3 {
+  margin-bottom: 6px;
+}
+
+.jn-notif-time {
+  color: #777777;
+}

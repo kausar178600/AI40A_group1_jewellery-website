@@ -1,0 +1,30 @@
+@import url("profilemanagment.css");
+
+/* Helpdesk & After-Sales Support styles */
+.jn-ticket-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.jn-ticket-msg {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fffdf7;
+  border: 1px solid #eeeeee;
+}
+
+.jn-ticket-msg--staff {
+  background: #f2f6f8;
+  border-color: #dce7ed;
+}
+
+.jn-ticket-attachment {
+  max-width: 240px;
+  border-radius: 8px;
+  margin: 10px 0;
+  border: 1px solid #e2d9c8;
+}

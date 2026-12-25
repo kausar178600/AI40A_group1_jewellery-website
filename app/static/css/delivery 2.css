@@ -1,0 +1,26 @@
+@import url("profilemanagment.css");
+
+/* Delivery & Collection Tracking styles */
+.jn-delivery-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.jn-delivery-pill {
+  border: 1px solid #e2d9c8;
+  background: #ffffff;
+  color: #362f2d;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jn-delivery-pill.active {
+  background: #c9a24b;
+  border-color: #c9a24b;
+  color: #151515;
+}

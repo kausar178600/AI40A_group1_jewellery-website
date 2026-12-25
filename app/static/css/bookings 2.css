@@ -1,0 +1,13 @@
+@import url("profilemanagment.css");
+
+/* Wedding Bookings page-specific styles */
+.jn-booking-staff-form {
+  margin-top: 10px;
+  border-top: 1px solid #eeeeee;
+  padding-top: 10px;
+}
+
+.jn-booking-staff-form input,
+.jn-booking-staff-form select {
+  margin-bottom: 8px;
+}

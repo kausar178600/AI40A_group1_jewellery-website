@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Gold &amp; Silver Buyback Policy{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/buyback.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <header class="navbar">
+    <a href="{{ url_for('catalogue.browse') }}" class="brand">JEWELNEST</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="{{ url_for('catalogue.browse') }}">Catalogue</a></li>
+        <li><a href="{{ url_for('catalogue.purity_guide') }}">Purity Guide</a></li>
+        <li><a href="{{ url_for('catalogue.rates_and_pricing') }}">Rates &amp; Pricing</a></li>
+        <li><a href="{{ url_for('buyback.view_policy') }}" class="active">Buyback Policy</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <section class="rates-banner">
+      <div class="rates-header">
+        <div>
+          <h1 class="page-title">{{ policy.title if policy else 'JewelNest Gold & Silver Buyback Policy' }}</h1>
+          <p class="rates-subtitle">Clear eligibility, valuation basis, deductions, and required proof.</p>
+        </div>
+        <div class="rate-timestamp">
+          <span>Policy Effective / Updated</span>
+          <strong>{{ policy.effective_date if policy and policy.effective_date else '2026-12-13' }}</strong>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid #e2d9c8; border-radius:10px; padding:20px; white-space:pre-line; line-height:1.7; color:#362f2d;">
+        {{ policy.body if policy else 'Final valuation is subject to physical inspection and current shop terms.' }}
+      </div>
+
+      <div class="staff-notice-box" role="note" style="margin-top:16px; margin-bottom:0;">
+        <div class="staff-notice-title">Physical Inspection Disclaimer</div>
+        <p class="staff-notice-text">
+          All buyback valuations shown online are strictly <strong>indicative / demonstrative</strong> estimates.
+          Final valuation is subject to physical purity inspection, net weight verification, and current shop terms.
+        </p>
+      </div>
+    </section>
+
+    <section class="invoice-card">
+      <div class="invoice-header">
+        <h2 class="invoice-title">Indicative Buyback Valuation Estimator</h2>
+        <span class="indicative-badge">Demonstrative Estimate</span>
+      </div>
+
+      <form method="get" action="{{ url_for('buyback.view_policy') }}" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px;">
+        <div style="flex:1; min-width:200px;">
+          <label for="bbRate" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Metal &amp; Purity</label>
+          <select id="bbRate" name="rate_code" style="width:100%; padding:10px; border:1px solid #e2d9c8; border-radius:8px;">
+            {% for r in rates %}
+              <option value="{{ r.rate_code }}" data-rate="{{ r.rate_per_gram_npr }}" {{ 'selected' if selected_rate == r.rate_code else '' }}>
+                {{ r.label }} (NPR {{ "{:,.0f}".format(r.rate_per_gram_npr) }}/g)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="width:180px;">
+          <label for="bbWeight" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Net Metal Weight (g)</label>
+          <input type="number" step="0.01" min="0.1" id="bbWeight" name="weight" value="{{ weight_raw or '5.00' }}"
+                 style="width:100%; padding:10px; border:1px solid #e2d9c8; border-radius:8px;">
+        </div>
+        <button type="submit" class="confirm-btn" style="width:auto; padding:11px 20px;">Estimate Buyback</button>
+      </form>
+      <p id="bbLivePreview" style="font-size:0.88rem; color:#7d7068; margin-bottom:14px;"></p>
+
+      {% if estimate %}
+      <table class="breakdown-table">
+        <tbody>
+          <tr>
+            <td>Applicable Demonstrative Rate ({{ estimate.rate_label }})</td>
+            <td class="amount-col">NPR {{ "{:,.0f}".format(estimate.rate_per_gram) }} / g</td>
+          </tr>
+          <tr>
+            <td>Gross Metal Value ({{ "%.2f"|format(estimate.net_weight_grams) }} g)</td>
+            <td class="amount-col">NPR {{ "{:,.0f}".format(estimate.gross_value_npr) }}</td>
+          </tr>
+          <tr>
+            <td>Standard Refining / Inspection Deduction ({{ estimate.deduction_percent }}%)</td>
+            <td class="amount-col">- NPR {{ "{:,.0f}".format(estimate.deduction_npr) }}</td>
+          </tr>
+          <tr class="total-row">
+            <td>Indicative Buyback Value (Subject to Physical Inspection)</td>
+            <td class="amount-col">NPR {{ "{:,.0f}".format(estimate.estimated_payout_npr) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/buyback.js') }}"></script>
+{% endblock %}
