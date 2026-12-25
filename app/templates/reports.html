@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}JewelNest — Reports &amp; Analytics{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+  <h2>💎 JewelNest</h2>
+  <p class="menu-title">REPORTS</p>
+  <a href="{{ url_for('dashboard.view_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('reports.view_reports') }}" class="active">Reports &amp; Analytics</a>
+  <a href="{{ url_for('inventory.view_inventory') }}">Inventory</a>
+  <a href="{{ url_for('orders.staff_orders') }}">Orders</a>
+</div>
+
+<div class="main">
+  <header>
+    <div>
+      <h1>Management Reports &amp; Analytics</h1>
+      <p>Reconcilable order, enquiry, booking and inventory summaries by date range.</p>
+    </div>
+    <div class="admin">👤 {{ current_user.full_name }}</div>
+  </header>
+
+  <section class="content jn-print-hide">
+    <form method="get" action="{{ url_for('reports.view_reports') }}" class="jn-report-filter-bar">
+      <div>
+        <label for="rStart">Start Date</label>
+        <input type="date" id="rStart" name="start_date" value="{{ report.start_date }}">
+      </div>
+      <div>
+        <label for="rEnd">End Date</label>
+        <input type="date" id="rEnd" name="end_date" value="{{ report.end_date }}">
+      </div>
+      <button type="submit" style="width:auto; margin:0;">Generate Report</button>
+      <a href="{{ url_for('reports.export_csv', start_date=report.start_date, end_date=report.end_date) }}"
+         class="edit-btn" style="padding:12px 18px; text-decoration:none; border-radius:5px;">Export CSV</a>
+      <button type="button" id="printReportBtn" class="jn-print-btn">Print Report</button>
+    </form>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card">
+      <p>Orders in Range</p>
+      <h2>{{ report.order_summary.order_count or 0 }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Indicative Order Value (NPR)</p>
+      <h2>{{ "{:,.0f}".format(report.order_summary.total_indicative_npr or 0) }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Enquiries / Bookings</p>
+      <h2>{{ report.enquiry_summary.negotiation_count or 0 }} / {{ report.booking_count }}</h2>
+    </div>
+    <div class="stat-card">
+      <p>Total Stock Units (Low/Out)</p>
+      <h2>{{ report.inventory_summary.total_units or 0 }} ({{ report.inventory_summary.low_stock_count or 0 }}/{{ report.inventory_summary.out_of_stock_count or 0 }})</h2>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>Reconcilable Order Records ({{ report.orders|length }})</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Order Ref</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Indicative (NPR)</th>
+            <th>Confirmed (NPR)</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in report.orders %}
+            <tr>
+              <td>{{ o.order_reference }}</td>
+              <td>{{ o.customer_name }}</td>
+              <td>{{ o.status|replace('_', ' ')|title }}</td>
+              <td>NPR {{ "{:,.0f}".format(o.total_indicative_npr) }}</td>
+              <td>{% if o.confirmed_price_npr %}NPR {{ "{:,.0f}".format(o.confirmed_price_npr) }}{% else %}Pending{% endif %}</td>
+              <td>{{ o.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>Inventory Movements in Range ({{ report.inventory_movements|length }})</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product</th>
+            <th>Change</th>
+            <th>Reason</th>
+            <th>Staff</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in report.inventory_movements %}
+            <tr>
+              <td>{{ m.sku }}</td>
+              <td>{{ m.product_name }}</td>
+              <td>{{ m.previous_quantity }} &rarr; {{ m.new_quantity }}</td>
+              <td>{{ m.reason }}</td>
+              <td>{{ m.staff_name }}</td>
+              <td>{{ m.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}
