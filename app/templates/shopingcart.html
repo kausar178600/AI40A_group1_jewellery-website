@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}JewelNest – Shopping cart{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shopingcart.css') }}">
+{% endblock %}
+
+{% block site_header %}
+<header class="site-header">
+  <a class="brand" href="{{ url_for('catalogue.browse') }}">JEWELNEST</a>
+  <nav class="nav" aria-label="Main">
+    <a href="{{ url_for('catalogue.browse') }}">Home</a>
+    <a href="{{ url_for('catalogue.search') }}">Shop</a>
+    <a href="{{ url_for('catalogue.browse_category', slug='gold') }}">Categories</a>
+    <a href="{{ url_for('orders.list_customer_orders') }}">My Orders</a>
+  </nav>
+  <div class="header-right">
+    <a class="cart-link" href="{{ url_for('cart.view_cart') }}">
+      Cart <span class="count" id="cart-count">{{ cart_summary.units }}</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main>
+  <section class="view" id="view-cart">
+    <h1>Shopping Cart</h1>
+
+    {% if not cart_summary['items'] %}
+      <div class="empty" id="cart-empty">
+        <div class="ring" aria-hidden="true"></div>
+        <p>Your cart is empty. Add a piece you love and it will wait for you here.</p>
+        <a class="btn" href="{{ url_for('catalogue.browse') }}">Browse jewellery</a>
+      </div>
+    {% else %}
+      <div class="cart-layout" id="cart-content">
+        <div class="cart-items" id="cart-items">
+          {% for it in cart_summary['items'] %}
+            <article class="line {{ '' if it.is_buyable else 'unavailable' }}">
+              <div class="thumb">
+                <img src="{{ it.primary_image_url or url_for('static', filename='images/products/ring_gold_front.svg') }}"
+                     alt="{{ it.name }}" style="max-height:64px; object-fit:contain;">
+              </div>
+              <div class="line-main">
+                <h3 class="name">
+                  <a href="{{ url_for('catalogue.product_detail', identifier=it.slug) }}" style="color:inherit; text-decoration:none;">{{ it.name }}</a>
+                </h3>
+                <p class="meta">{{ it.category_name }} &middot; {{ it.material }}</p>
+                <div class="unit">
+                  {% if it.indicative_price_npr and it.indicative_price_npr > 0 %}
+                    NPR {{ "{:,.0f}".format(it.indicative_price_npr) }} each (indicative)
+                  {% else %}
+                    Price unavailable
+                  {% endif %}
+                </div>
+                {% if not it.is_buyable %}
+                  <p class="line-warn">Currently unavailable / out of stock. Remove it before submitting your order request.</p>
+                {% elif it.quantity >= it.stock_quantity %}
+                  <p class="line-warn">Maximum available stock: {{ it.stock_quantity }}</p>
+                {% endif %}
+              </div>
+              <div class="line-side">
+                {% if it.is_buyable %}
+                  <form method="post" action="{{ url_for('cart.update_quantity', product_id=it.id) }}" class="stepper">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" name="quantity" value="{{ it.quantity - 1 }}" {{ 'disabled' if it.quantity <= 1 else '' }} aria-label="Decrease quantity">&minus;</button>
+                    <input class="qty-input" type="number" name="quantity_display" value="{{ it.quantity }}" min="1" max="{{ it.stock_quantity }}" readonly aria-label="Quantity">
+                    <button type="submit" name="quantity" value="{{ it.quantity + 1 }}" {{ 'disabled' if it.quantity >= it.stock_quantity else '' }} aria-label="Increase quantity">+</button>
+                  </form>
+                  <div class="line-total">NPR {{ "{:,.0f}".format(it.line_total) }}</div>
+                {% else %}
+                  <div class="line-total na">Not included</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('cart.remove_item', product_id=it.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="rm" type="submit">Remove</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <aside class="summary" aria-label="Order summary">
+          <h2>Order Request Summary</h2>
+          <dl>
+            <div><dt>Eligible Items</dt><dd id="sum-count">{{ cart_summary.units }}</dd></div>
+            <div><dt>Indicative Subtotal</dt><dd id="sum-sub">NPR {{ "{:,.0f}".format(cart_summary.subtotal) }}</dd></div>
+            <div><dt>Final Price</dt><dd class="na">Confirmed by staff</dd></div>
+            <div class="total"><dt>Indicative Total</dt><dd id="sum-total">NPR {{ "{:,.0f}".format(cart_summary.subtotal) }}</dd></div>
+          </dl>
+
+          {% if cart_summary.blocked_items %}
+            <p class="sum-note">
+              {{ cart_summary.blocked_items|length }} unavailable item(s) cannot be included in an order request. Please remove them to proceed.
+            </p>
+          {% endif %}
+
+          {% if current_user %}
+            <form method="post" action="{{ url_for('orders.submit_order_request') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {% if addresses %}
+                <label for="orderAddress" style="margin-top:0;">Delivery Address (optional)</label>
+                <select id="orderAddress" name="address_id" style="width:100%; margin-bottom:10px; background:#fff;">
+                  <option value="">Showroom Collection</option>
+                  {% for a in addresses %}
+                    <option value="{{ a.id }}" {{ 'selected' if a.is_default else '' }}>
+                      {{ a.address_type }} — {{ a.street }}, {{ a.city }}
+                    </option>
+                  {% endfor %}
+                </select>
+              {% endif %}
+              <label for="orderNotes">Order Notes (size/ring fit, optional)</label>
+              <textarea id="orderNotes" name="customer_notes" rows="2" placeholder="Ring size, engraving or timing note..." style="width:100%; padding:8px; border:1px solid #e4ddd0; border-radius:8px; margin-bottom:10px;"></textarea>
+              <button class="btn" id="checkout" type="submit" {{ 'disabled' if cart_summary.units == 0 or cart_summary.blocked_items else '' }}>
+                Submit Order Request
+              </button>
+            </form>
+          {% else %}
+            <a class="btn" href="{{ url_for('auth.login', next='/cart') }}">Log in to Submit Order Request</a>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('cart.clear_cart') }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn ghost" id="clear-cart" type="submit">Clear cart</button>
+          </form>
+          <a class="continue" href="{{ url_for('catalogue.browse') }}">Continue shopping</a>
+        </aside>
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/shopingcart.js') }}"></script>
+{% endblock %}
