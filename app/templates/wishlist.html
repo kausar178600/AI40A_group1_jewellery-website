@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}JewelNest – Wishlist{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wishlist.css') }}">
+{% endblock %}
+
+{% block site_header %}
+<header class="site-header">
+  <a class="brand" href="{{ url_for('catalogue.browse') }}">JEWELNEST</a>
+  <nav class="nav" aria-label="Main">
+    <a href="{{ url_for('catalogue.browse') }}">Home</a>
+    <a href="{{ url_for('catalogue.search') }}">Shop</a>
+    <a href="{{ url_for('catalogue.browse_category', slug='gold') }}">Categories</a>
+    <a href="{{ url_for('buyback.view_policy') }}">Buyback</a>
+    <a href="{{ url_for('helpdesk.list_tickets') }}">Support</a>
+  </nav>
+  <div class="header-right">
+    <a class="wl-link" href="{{ url_for('wishlist.view_wishlist') }}">
+      Wishlist <span class="count" id="wl-count">{{ wishlist_items|length }}</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main>
+  <section class="view" id="view-wishlist">
+    <h1>My Wishlist</h1>
+    <p class="lead" id="wl-summary">
+      {% if wishlist_items %}
+        {{ wishlist_items|length }} {{ 'saved piece' if wishlist_items|length == 1 else 'saved pieces' }}
+        {% if unavailable_count %} &middot; {{ unavailable_count }} currently unavailable{% endif %}
+      {% endif %}
+    </p>
+
+    {% if wishlist_items %}
+      <div class="grid wide" id="wl-grid">
+        {% for p in wishlist_items %}
+          {% set avail = p.is_active and p.stock_quantity > 0 and p.availability_status == 'In Stock' %}
+          <article class="product {{ '' if avail else 'unavailable' }}">
+            <a href="{{ url_for('catalogue.product_detail', identifier=p.slug) }}" style="text-decoration:none; color:inherit;">
+              <div class="thumb">
+                <img src="{{ p.primary_image_url or url_for('static', filename='images/products/ring_gold_front.svg') }}"
+                     alt="{{ p.name }}" style="max-height:86px; object-fit:contain;">
+                {% if not avail %}
+                  <span class="badge">Unavailable</span>
+                {% endif %}
+              </div>
+              <h3 class="name">{{ p.name }}</h3>
+            </a>
+            <p class="meta">{{ p.category_name }} &middot; {{ p.material }}</p>
+            <p class="price">NPR {{ "{:,.0f}".format(p.indicative_price_npr) }}</p>
+            {% if not avail %}
+              <p class="note-unavail">Currently unavailable. It stays saved here until back in stock.</p>
+            {% endif %}
+            <div class="actions">
+              {% if avail %}
+                <form method="post" action="{{ url_for('cart.add_item', product_id=p.id) }}" style="flex:1;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ url_for('wishlist.view_wishlist') }}">
+                  <button class="btn" type="submit">Add to cart</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('wishlist.remove_from_wishlist', product_id=p.id) }}" style="flex:1;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn remove" type="submit" aria-label="Remove {{ p.name }} from wishlist">Remove</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty" id="wl-empty">
+        <div class="ring" aria-hidden="true"></div>
+        <p>Your wishlist is empty. Tap <b>Add to Wishlist</b> on any piece you like.</p>
+        <a class="btn" href="{{ url_for('catalogue.browse') }}">Browse jewellery</a>
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/wishlist.js') }}"></script>
+{% endblock %}
